@@ -26,6 +26,12 @@ String? resolveRedirect({
   }
   if (route == null) return goTo(landing);
 
+  // Sign in may name a screen to return to, e.g. checkout.
+  if (session != null && route == AppRoutes.signIn) {
+    final from = _returnPath(location);
+    if (from != null && !isStaff) return from;
+  }
+
   return switch (route.access) {
     RouteAccess.entry =>
       session != null || (route == AppRoutes.onboarding && hasSeenOnboarding)
@@ -42,4 +48,17 @@ String? resolveRedirect({
           : (isStaff ? null : goTo(landing)),
     RouteAccess.developer => null,
   };
+}
+
+/// The `from` query value when it names a customer screen in this app;
+/// anything else (other hosts, entry screens) is ignored.
+String? _returnPath(String location) {
+  final from = Uri.parse(location).queryParameters['from'];
+  if (from == null || !from.startsWith('/') || from.startsWith('//')) {
+    return null;
+  }
+  final access = AppRoutes.match(from)?.access;
+  return access == RouteAccess.customer || access == RouteAccess.signedIn
+      ? from
+      : null;
 }

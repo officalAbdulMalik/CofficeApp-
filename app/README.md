@@ -16,6 +16,18 @@ Production builds should use an untracked `../brand.json` supplied by the deploy
 flutter build appbundle --dart-define=APP_ENV=prod --dart-define-from-file=../brand.json
 ```
 
+## Screens on sample data
+
+Every customer and staff screen from the design runs on in-memory sample data until the Laravel API lands. The sample repositories live in each feature's `data/` folder and are shared, so a ticket moved on the barista queue updates the customer's live order screen, and a POS sale appears on the queue.
+
+| Who | Phone number | Code |
+|---|---|---|
+| Returning customer (Sara) | 300 1234567 | 1234 |
+| Barista (Nida) | 300 0000000 | 1234 |
+| New customer | any other 10-digit number | 1234 |
+
+Customer: onboarding, sign in, home, menu, customize, cart and pickup time, live order status, orders, receipt, rewards, account, delete account. Staff (tablet): barista queue with app-ordering switch and sold-out items, counter POS with loyalty lookup and tips. In sample mode the bar moves a new app order to Making after 12 s and to Ready after 25 s. The owner panel stays in Laravel.
+
 ## Design system
 
 Everything visual comes from `lib/core/theme` and `lib/core/widgets`; the values are taken from the design canvas (INSTRUCTIONS.md §0 and §4).
