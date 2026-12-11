@@ -18,7 +18,7 @@ flutter build appbundle --dart-define=APP_ENV=prod --dart-define-from-file=../br
 
 ## Screens on sample data
 
-Every customer and staff screen from the design runs on in-memory sample data until the Laravel API lands. The sample repositories live in each feature's `data/` folder and are shared, so a ticket moved on the barista queue updates the customer's live order screen, and a POS sale appears on the queue.
+Every customer and staff screen from the design runs on in-memory sample data until the backend API lands. The sample repositories live in each feature's `data/` folder and are shared, so a ticket moved on the barista queue updates the customer's live order screen, and a POS sale appears on the queue.
 
 | Who | Phone number | Code |
 |---|---|---|
@@ -26,7 +26,7 @@ Every customer and staff screen from the design runs on in-memory sample data un
 | Barista (Nida) | 300 0000000 | 1234 |
 | New customer | any other 10-digit number | 1234 |
 
-Customer: onboarding, sign in, home, menu, customize, cart and pickup time, live order status, orders, receipt, rewards, account, delete account. Staff (tablet): barista queue with app-ordering switch and sold-out items, counter POS with loyalty lookup and tips. In sample mode the bar moves a new app order to Making after 12 s and to Ready after 25 s. The owner panel stays in Laravel.
+Customer: onboarding, sign in, home, menu, customize, cart and pickup time, live order status, orders, receipt, rewards, account, delete account. Staff (tablet): barista queue with app-ordering switch and sold-out items, counter POS with loyalty lookup and tips. In sample mode the bar moves a new app order to Making after 12 s and to Ready after 25 s. The owner panel is a separate web project.
 
 ## Design system
 
