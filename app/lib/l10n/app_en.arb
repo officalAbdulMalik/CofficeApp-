@@ -1,0 +1,125 @@
+{
+  "@@locale": "en",
+  "appTitle": "Brewline",
+  "themeLight": "Light",
+  "themeBarDark": "Bar dark",
+  "navHome": "Home",
+  "navMenu": "Menu",
+  "navOrders": "Orders",
+  "navAccount": "Account",
+  "commonBack": "Back",
+  "commonCancel": "Cancel",
+  "commonRetry": "Try again",
+  "commonLoading": "Loading",
+  "commonDecreaseQuantity": "Less",
+  "commonIncreaseQuantity": "More",
+  "commonQuantityValue": "Quantity {count}",
+  "@commonQuantityValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonStepDone": "{step}, done",
+  "@commonStepDone": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "commonStepCurrent": "{step}, in progress",
+  "@commonStepCurrent": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "commonStepPending": "{step}, not started",
+  "@commonStepPending": {
+    "placeholders": {
+      "step": {
+        "type": "String"
+      }
+    }
+  },
+  "commonSkip": "Skip",
+  "errorGenericTitle": "Something went wrong",
+  "errorGenericMessage": "Check your connection and try again.",
+  "errorNetwork": "You're offline. Check your connection and try again.",
+  "errorUnauthorized": "Your session ended. Sign in again to continue.",
+  "errorForbidden": "You don't have access to this.",
+  "errorNotFound": "We couldn't find that.",
+  "errorValidation": "Some details need fixing.",
+  "errorSlotFull": "That pickup time just filled up. Pick another time.",
+  "errorSoldOut": "Something in your cart just sold out.",
+  "errorRateLimited": "Too many tries. Wait a few minutes and try again.",
+  "errorServer": "Something went wrong on our side. Try again in a moment.",
+  "comingSoonMessage": "This screen is on its way.",
+  "onboardingTitle": "Welcome",
+  "signInTitle": "Sign in",
+  "signInBrowseAsGuest": "Browse as guest",
+  "accountLogOut": "Log out",
+  "staffQueueTitle": "Queue",
+  "galleryTitle": "Design system",
+  "gallerySectionColors": "Colors",
+  "gallerySectionType": "Type",
+  "gallerySectionButtons": "Buttons",
+  "gallerySectionCards": "Cards and rows",
+  "gallerySectionPickers": "Pickers",
+  "gallerySectionProgress": "Progress",
+  "gallerySectionStates": "States",
+  "gallerySampleHeading": "What can we make you?",
+  "gallerySampleBody": "Double espresso with condensed milk. Sweet and creamy.",
+  "galleryOrderAgain": "Order again",
+  "galleryAddToCart": "Add to cart",
+  "galleryLogOut": "Log out",
+  "galleryLogOutTitle": "Log out of Brewline?",
+  "galleryLogOutMessage": "Your stamps and order history stay saved. Sign in again with your phone number any time.",
+  "galleryDeleteAccount": "Delete my account",
+  "galleryBranchName": "Ember · Saddar",
+  "galleryBranchStatus": "Open · ready in about 6 min",
+  "galleryChange": "Change",
+  "galleryYourUsual": "Your usual",
+  "galleryUsualItem": "Oat Flat White · Large",
+  "galleryCoffeePass": "Coffee Pass",
+  "galleryCoffeePassBody": "One drink every day for one monthly price. Cancel any time.",
+  "galleryPaymentMethods": "Payment methods",
+  "galleryPaymentCard": "Visa ···· 4417",
+  "galleryOrderNotifications": "Order notifications",
+  "galleryOrderNotificationsHint": "When your drink is ready",
+  "gallerySize": "Size",
+  "gallerySizeSmall": "Small",
+  "gallerySizeMedium": "Medium",
+  "gallerySizeLarge": "Large",
+  "galleryOunces": "{oz} oz",
+  "@galleryOunces": {
+    "placeholders": {
+      "oz": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryPickupTime": "Pickup time",
+  "gallerySlotAsap": "ASAP",
+  "gallerySlotFull": "Full",
+  "galleryStampsProgress": "{count} of {goal} stamps",
+  "@galleryStampsProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "galleryStepReceived": "Received",
+  "galleryStepMaking": "Making",
+  "galleryStepReady": "Ready",
+  "galleryEmptyTitle": "No orders yet",
+  "galleryEmptyMessage": "Your past orders will show up here.",
+  "galleryBrowseMenu": "Browse the menu"
+}

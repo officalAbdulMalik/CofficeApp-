@@ -1,0 +1,25 @@
+# Dart and Flutter
+.dart_tool/
+.packages
+.pub-cache/
+build/
+coverage/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+brand.json
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+*.iml
+
+# Laravel
+backend/vendor/
+backend/node_modules/
+backend/storage/*.key
+backend/bootstrap/cache/*.php
+

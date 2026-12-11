@@ -1,0 +1,11 @@
+{
+  "name": "Ember Coffee Co.",
+  "logo": "assets/brand/logo.png",
+  "currency": "PKR",
+  "taxRateBp": 0,
+  "features": {
+    "rewards": true,
+    "coffeePass": false,
+    "onlinePayments": false
+  }
+}
