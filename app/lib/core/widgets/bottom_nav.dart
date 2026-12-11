@@ -84,6 +84,9 @@ class _NavItem extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
           child: Column(
+            // The bar sits in Scaffold.bottomNavigationBar, which allows the
+            // full screen height; size to the content instead.
+            mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(icon, size: AppSizes.icon.r, color: fg),
