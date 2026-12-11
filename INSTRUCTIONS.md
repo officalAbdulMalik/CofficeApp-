@@ -46,7 +46,6 @@ No claude.ai connectors are used in this project. Only the MCP servers below, ad
 | Server | Why | Setup (Claude Code) |
 |---|---|---|
 | **Dart & Flutter MCP** (official, Dart SDK ≥ 3.9) | Analyze/fix code, run tests, hot reload, inspect widget tree, search pub.dev | `claude mcp add --transport stdio dart -- dart mcp-server` |
-| **Laravel Boost** | Laravel-aware docs search, DB schema, artisan, logs, tinker | In `/backend`: `composer require laravel/boost --dev` → `php artisan boost:install` (adds the MCP entry) |
 | **GitHub MCP** | Branches, PRs, issues, Actions status | `claude mcp add --transport http github https://api.githubcopilot.com/mcp/ -H "Authorization: Bearer $GITHUB_PAT"` |
 | **Figma MCP** | Only if the design is moved to Figma | `claude mcp add --transport http figma https://mcp.figma.com/mcp` |
 
@@ -71,11 +70,12 @@ Each decision is final unless the owner approves a change. Record new decisions 
 **ADR-001 — One Flutter app with permission-based roles.**
 One Flutter project lives in `app/` and serves customers, staff, managers, and owners. All roles share one codebase. Permissions and the router control access; do not create separate apps or role sub-folders.
 
-**ADR-002 — Backend is Laravel 11 + MySQL.**
-Reason: the product is sold as white-label code; buyers (CodeCanyon-style and local cafés) run cheap PHP hosting. Laravel also gives the owner panel, website, queues, scheduler and auth in one codebase.
+**ADR-002 — Backend is Node.js (Express) + MySQL.**
+Decided by the owner on 2026-12-11, replacing Laravel. One Node.js 22 project in `backend/` serves the API, the owner panel and the café website (server-rendered EJS templates). Trade-off: buyers need Node hosting instead of cheap shared PHP hosting.
+Earlier choice: Laravel 11, for cheap PHP hosting.
 Rejected: Supabase/Firebase as primary backend (vendor lock-in and per-buyer cloud setup make resale harder). Supabase may be offered later as an alternative adapter.
 
-**ADR-003 — Real-time via Laravel Reverb (Pusher protocol).**
+**ADR-003 — Real-time via WebSockets from the Node.js backend** (library picked in Phase 2).
 Order status and queue updates are pushed over WebSockets. Clients fall back to polling every 5 s when the socket is down.
 
 **ADR-004 — Flutter state management: Riverpod 2+ (`Notifier` / `AsyncNotifier`).**
@@ -101,7 +101,7 @@ Café name, logo, colors, currency, tax rate and feature flags come from `brand.
 **ADR-010 — Payments behind an interface.**
 `PaymentGateway` contract with `MockGateway` (dev), `StripeGateway`, and room for local gateways (e.g. JazzCash / Easypaisa). Business code never calls a provider SDK directly.
 
-**ADR-011 — Auth: phone + OTP via Laravel Sanctum tokens.**
+**ADR-011 — Auth: phone + OTP with bearer tokens issued by the Node.js backend.**
 OTP provider behind an interface (`OtpSender`): `LogOtpSender` in dev (code always `1234`), SMS/WhatsApp provider in prod. Staff log in with branch PIN on a registered tablet; owners use email + password + optional 2FA on web.
 
 **ADR-012 — Money in integer minor units** (cents/paisa) everywhere: DB, API, Dart. Format only in the UI.
@@ -115,7 +115,7 @@ brewline/
 ├─ CLAUDE.md                      ← project instructions
 ├─ brand.example.json
 ├─ docs/adr/                      ← one short record per ADR
-├─ backend/                       ← Laravel API + website (Phase 2)
+├─ backend/                       ← Node.js API, owner panel + website
 │  └─ README.md
 └─ app/                            ← the only Flutter project
    ├─ lib/
@@ -221,7 +221,7 @@ settings(key, value)                                   -- brand + feature flags
 
 ---
 
-## 7. API (REST, `/api/v1`, JSON, Sanctum bearer tokens)
+## 7. API (REST, `/api/v1`, JSON, bearer tokens)
 
 ```
 POST   /auth/otp/request          {phone}
@@ -290,7 +290,7 @@ Push notifications: order ready, order delayed, reward unlocked, campaign. Deep 
 
 ## 10. Owner panel and website (`backend`)
 
-**Owner panel** (Blade + Tailwind + Alpine, responsive, works at phone width):
+**Owner panel** (Express + EJS templates, plain CSS with the §4 tokens, responsive, works at phone width):
 - Sidebar: Today, Menu & prices, Stock, Staff, Customers & rewards, Settings. Branch selector at the top.
 - **Today:** 3 numbers (sales, orders, profit margin vs same weekday last week), "To do today" list with one button each, orders-by-hour chart, best sellers with profit per cup. "Close the day" produces the day report + cash count.
 - **Menu & prices:** item list with margin badges, recipe editor (ingredient rows with live cost), modifier groups and limits, prep time, availability per channel, "Set price to suggested" action.
@@ -299,7 +299,7 @@ Push notifications: order ready, order delayed, reward unlocked, campaign. Deep 
 - **Customers & rewards:** segments (Regulars, Slipping away 21+ days, New this month, Birthdays, Coffee Pass), campaign composer (push / WhatsApp / SMS / email, offer, expiry, send time), program rules, recent campaign results.
 - Settings: brand (name, logo, colors), branches, tax, payment gateways, OTP provider, staff accounts and roles.
 
-**Website** (Blade, SEO-friendly, server-rendered): live wait per branch, menu with sold-out sync and online ordering (same API rules), Coffee Pass sign-up, beans shop with subscription, locations/hours, app download links.
+**Website** (Express + EJS, SEO-friendly, server-rendered): live wait per branch, menu with sold-out sync and online ordering (same API rules), Coffee Pass sign-up, beans shop with subscription, locations/hours, app download links.
 
 Roles: owner (all branches), manager (own branch, no settings/finance export), staff (staff shell only).
 
@@ -308,7 +308,7 @@ Roles: owner (all branches), manager (own branch, no settings/finance export), s
 ## 11. Build order — stop and demo after each phase
 
 1. **Foundation:** one Flutter project in `app/`, shared design system under `app/lib/core`, role permissions and router, core API client, and brand config.
-2. **Backend core:** migrations, seeders (Ember Coffee Co., branches Saddar + University Road, menu from the design, 4 staff, customer "Sara" with 7 stamps), auth, menu, slots, orders, Reverb events, feature tests.
+2. **Backend core:** migrations, seeders (Ember Coffee Co., branches Saddar + University Road, menu from the design, 4 staff, customer "Sara" with 7 stamps), auth, menu, slots, orders, WebSocket events, feature tests.
 3. **Customer app:** screens 1–12 on the real API.
 4. **Staff app:** queue + switch + sold out, then POS, then offline outbox.
 5. **Owner panel:** Today → Menu & prices → Stock → Staff → Customers & rewards → Settings.
@@ -322,7 +322,7 @@ Roles: owner (all branches), manager (own branch, no settings/finance export), s
 
 - Matches the design screen: layout, copy, colors, one primary button.
 - Meets the Flutter definition of done in §14.14 for every Flutter change.
-- `flutter analyze`, `flutter test`, `php artisan test`, Pint and PHPStan (level 6) all pass with zero issues.
+- `flutter analyze`, `flutter test` and `npm test` (in `backend/`) all pass with zero issues.
 - Tests: domain services ≥ 90 % coverage (slots, costing, stock, loyalty, idempotency); widget tests for each screen state; golden tests for shared widgets; one integration test for the full order flow.
 - Accessibility: see §14.9. Touch targets 48×48 dp, labels on icon buttons, WCAG AA contrast, no overflow at 2× text size.
 - Performance: customer app cold start < 2.5 s on a mid-range Android; menu loads from cache first.
@@ -334,7 +334,7 @@ Roles: owner (all branches), manager (own branch, no settings/finance export), s
 
 - Git: see §14.13. `main` protected; branches `feature/<short-name>`, `fix/<short-name>`; small imperative commits; PRs with screenshots for UI changes.
 - Dart: see §14 (the Flutter engineering rules). Those rules win over anything else in this file for Flutter code.
-- PHP: Laravel Pint default preset, Form Requests for validation, Actions/Services in `app/Domain`, API Resources for responses.
+- Node.js: ES modules, Node 22+, `node:test` + supertest for tests. Business rules live as pure functions in `backend/src/domain`, screens read view data from `backend/src/services`, routes stay thin. Validate every form and request on the server.
 - Naming in UI copy: "Order again", "Pickup", "Stamps", "Coffee Pass", "Sold out" — keep wording identical across apps.
 - Ask before: adding a dependency outside this file, changing an ADR, changing an API response shape, or deleting data.
 

@@ -1,0 +1,160 @@
+<%- include('../partials/site-head') %>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Specialty coffee · Karachi</p>
+        <h1>Your usual, ready when you walk in.</h1>
+        <p class="lead">Order ahead in the app, pick a pickup time and grab your cup from the shelf. No queue, no waiting at the bar.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#app">Order ahead</a>
+          <a class="btn btn-secondary" href="#menu">See the menu</a>
+        </div>
+      </div>
+
+      <aside class="card wait-card" aria-labelledby="wait-title">
+        <h2 id="wait-title">Live wait right now</h2>
+        <% branches.forEach((b) => { %>
+          <div class="wait-row">
+            <div>
+              <strong><%= b.name %> <%= b.area %></strong>
+              <% if (!b.isOpen) { %>
+                <span class="pill pill-plain">Closed</span>
+              <% } else if (b.orderingMode === 'off') { %>
+                <span class="pill pill-bad"><span class="dot"></span>App orders paused</span>
+              <% } else if (b.orderingMode === 'busy') { %>
+                <span class="pill pill-warn"><span class="dot"></span>Busy</span>
+              <% } else { %>
+                <span class="pill pill-ok"><span class="dot"></span>Open</span>
+              <% } %>
+            </div>
+            <div class="wait-min num">
+              <% if (b.isOpen && b.orderingMode !== 'off') { %>
+                <%= b.orderingMode === 'busy' ? b.waitMinutes + 10 : b.waitMinutes %> min<small>ready in</small>
+              <% } else { %>—<small>Back soon</small><% } %>
+            </div>
+          </div>
+        <% }) %>
+      </aside>
+    </div>
+  </section>
+
+  <section class="block alt" id="menu">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Menu</h2>
+          <p>Prices are for a medium. Sold out items update live from the bar.</p>
+        </div>
+        <a class="btn btn-secondary" href="#app">Order in the app</a>
+      </div>
+      <nav class="menu-tabs" aria-label="Menu categories">
+        <% menu.forEach((c) => { %><a href="#cat-<%= c.id %>"><%= c.name %></a><% }) %>
+      </nav>
+      <% menu.forEach((c) => { %>
+        <div class="menu-cat" id="cat-<%= c.id %>">
+          <h3><%= c.name %></h3>
+          <div class="menu-grid">
+            <% c.items.forEach((item) => { %>
+              <article class="card menu-item<%= item.soldOut ? ' sold-out' : '' %>">
+                <div>
+                  <h4><%= item.name %></h4>
+                  <p><%= item.description %></p>
+                  <% if (item.soldOut) { %>
+                    <span class="pill pill-bad">Sold out<%= item.soldOutAt.length < branches.length ? ' at ' + item.soldOutAt.join(', ') : '' %></span>
+                  <% } %>
+                </div>
+                <span class="price num"><%= money(item.price) %></span>
+              </article>
+            <% }) %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <% if (brand.features.coffeePass) { %>
+  <section class="block" id="coffee-pass">
+    <div class="wrap">
+      <div class="pass">
+        <div>
+          <p class="eyebrow" style="color: var(--accent-light)">Coffee Pass</p>
+          <h2>A coffee a day, one flat price.</h2>
+          <p>For regulars who come every morning. Your pass lives in the app.</p>
+          <ul>
+            <% coffeePass.perks.forEach((perk) => { %><li><%= perk %></li><% }) %>
+          </ul>
+        </div>
+        <div class="pass-price">
+          <div class="amount num"><%= money(coffeePass.price) %></div>
+          <div class="per">per month</div>
+          <a class="btn btn-on-dark" href="#app">Get Coffee Pass in the app</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="block<%= brand.features.coffeePass ? ' alt' : '' %>" id="beans">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Beans for home</h2>
+          <p>Roasted every week. Subscribe and save <%= pct(subscriptionDiscountBp) %> on every bag.</p>
+        </div>
+      </div>
+      <div class="beans-grid">
+        <% beans.forEach((bean) => { %>
+          <article class="card bean">
+            <div class="bean-art" aria-hidden="true"><%= bean.name.split(' ')[0] %></div>
+            <h3><%= bean.name %></h3>
+            <p class="notes"><%= bean.notes %> · <%= bean.weight %></p>
+            <p class="sub">Subscribe: <%= money(Math.round(bean.price * (10000 - subscriptionDiscountBp) / 10000)) %> every 2 weeks</p>
+            <div class="buy">
+              <span class="price num"><strong><%= money(bean.price) %></strong></span>
+              <a class="btn btn-secondary btn-sm" href="#app">Buy in the app</a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="locations">
+    <div class="wrap">
+      <div class="section-head"><h2>Locations &amp; hours</h2></div>
+      <div class="locations">
+        <% branches.forEach((b) => { %>
+          <article class="card location">
+            <div class="top">
+              <h3><%= b.area %></h3>
+              <% if (b.isOpen) { %><span class="pill pill-ok"><span class="dot"></span>Open now</span><% } else { %><span class="pill pill-plain">Closed</span><% } %>
+            </div>
+            <p class="muted"><%= b.address %></p>
+            <dl>
+              <% b.hours.forEach((h) => { %><dt><%= h.days %></dt><dd class="num"><%= h.time %></dd><% }) %>
+            </dl>
+            <a href="<%= b.mapUrl %>" rel="noopener">Get directions</a>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <section class="block alt" id="app">
+    <div class="wrap">
+      <div class="card app-cta">
+        <div>
+          <h2>Order ahead in the <%= brand.name %> app</h2>
+          <p class="muted">Collect stamps on every drink. 10 stamps = a free drink.</p>
+        </div>
+        <div class="store-links">
+          <a class="btn btn-primary" href="<%= brand.appStoreUrl %>">App Store</a>
+          <a class="btn btn-primary" href="<%= brand.playStoreUrl %>">Google Play</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="application/ld+json"><%- jsonLd %></script>
+<%- include('../partials/site-foot') %>

@@ -1,0 +1,65 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Menu &amp; prices</h1>
+    <p><%= items.filter((i) => i.status === 'below').length %> items below their target margin</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Item</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Margin</th></tr></thead>
+        <tbody>
+          <% items.forEach((item) => { %>
+            <tr class="<%= item.id === selected.id ? 'selected' : '' %>">
+              <td><a class="row-link" href="<%= withBranch('/owner/menu?item=' + item.id) %>"><%= item.name %></a><br><span class="muted" style="font-size: 12px"><%= item.category %></span></td>
+              <td class="r num"><%= money(item.price) %></td>
+              <td class="r num"><%= money(item.cost) %></td>
+              <td class="r">
+                <span class="pill <%= item.status === 'below' ? 'pill-bad' : item.status === 'near' ? 'pill-warn' : 'pill-ok' %> num"><%= pct(item.marginBp) %></span>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="card panel">
+      <div class="panel-head">
+        <h2><%= selected.name %></h2>
+        <span class="pill pill-plain"><%= Math.round(selected.prepSeconds) %> s prep</span>
+      </div>
+      <% if (saved) { %><p class="callout good" role="status" style="margin-bottom: var(--s-md)">Price updated to <%= money(selected.price) %>.</p><% } %>
+      <h3 style="font-size: 14px; font-family: var(--body); letter-spacing: 0; margin-bottom: 4px">Recipe (medium)</h3>
+      <div>
+        <% selected.lines.forEach((line) => { %>
+          <div class="recipe-line"><span><%= line.ingredient.name %></span><span class="muted num"><%= line.qty %> <%= line.ingredient.unit %></span><span class="num"><%= money(line.cost) %></span></div>
+        <% }) %>
+      </div>
+      <div class="kv total"><span>Cost per cup</span><span class="num"><%= money(selected.cost) %></span></div>
+      <div class="kv"><span>Price</span><span class="num"><%= money(selected.price) %></span></div>
+      <div class="kv"><span>Margin · target <%= pct(selected.targetMarginBp) %></span><span class="num"><%= pct(selected.marginBp) %></span></div>
+      <% if (selected.status === 'below') { %>
+        <div class="callout bad" style="margin: var(--s-md) 0">Suggested price <strong class="num"><%= money(selected.suggestedPrice) %></strong> brings this back to target.</div>
+        <form method="post" action="<%= withBranch('/owner/menu/' + selected.id + '/price') %>">
+          <button class="btn btn-primary" type="submit" style="width: 100%">Set price to suggested</button>
+        </form>
+      <% } %>
+    </section>
+
+    <section class="card panel">
+      <h2>Options &amp; limits</h2>
+      <% modifierGroups.forEach((g) => { %>
+        <div class="kv"><span><strong><%= g.name %></strong> <span class="muted">· <%= g.rule %></span></span></div>
+        <p class="muted" style="font-size: 13px; margin-bottom: var(--s-sm)"><%= g.options.map(([name, delta]) => delta === 0 ? name : `${name} ${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}`).join(' · ') %></p>
+      <% }) %>
+      <div class="kv"><span><strong>Available on</strong></span></div>
+      <div class="chips"><span class="pill pill-ok">App</span><span class="pill pill-ok">Website</span><span class="pill pill-ok">Counter</span></div>
+    </section>
+  </div>
+</div>
+<%- include('../partials/owner-foot') %>
