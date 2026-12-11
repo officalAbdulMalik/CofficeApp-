@@ -1,0 +1,56 @@
+<%- include('../partials/owner-head') %>
+<%
+  const labels = { out: ['Out', 'pill-bad'], low: ['Runs out today', 'pill-bad'], reorder: ['Below par', 'pill-warn'], ok: ['OK', 'pill-ok'] };
+%>
+<div class="page-head">
+  <div>
+    <h1>Stock</h1>
+    <p><%= branch.name %> <%= branch.area %> · runs-out times use today’s pace</p>
+  </div>
+  <div class="chips">
+    <button class="btn btn-secondary btn-sm" type="button" disabled title="Arrives with the API">Receive delivery</button>
+    <button class="btn btn-secondary btn-sm" type="button" disabled title="Arrives with the API">Stock count</button>
+    <button class="btn btn-secondary btn-sm" type="button" disabled title="Arrives with the API">Log waste</button>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Ingredient</th><th class="r">On hand</th><th class="r">Uses / day</th><th class="r">Runs out</th><th>Status</th></tr></thead>
+        <tbody>
+          <% rows.forEach((r) => { %>
+            <tr>
+              <td><strong><%= r.ingredient.name %></strong></td>
+              <td class="r num"><%= r.onHand.toLocaleString('en') %> <%= r.ingredient.unit %></td>
+              <td class="r num"><%= r.usesPerDay.toLocaleString('en') %></td>
+              <td class="r num"><%= r.runsOut %></td>
+              <td><span class="pill <%= labels[r.status][1] %>"><%= labels[r.status][0] %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card panel">
+    <h2>Suggested reorder</h2>
+    <% if (reorder.length === 0) { %><p class="callout good">Nothing to reorder today.</p><% } %>
+    <div class="stack">
+      <% reorder.forEach((g) => { %>
+        <div class="card panel" style="background: var(--bg)">
+          <div class="panel-head" style="margin-bottom: var(--s-sm)">
+            <h3 style="font-size: 16px"><%= g.supplier.name %></h3>
+            <span class="pill pill-plain"><%= g.lines.length %> item<%= g.lines.length === 1 ? '' : 's' %></span>
+          </div>
+          <% g.lines.forEach((l) => { %>
+            <div class="kv"><span><%= l.ingredient.name %></span><span class="num"><%= l.qty.toLocaleString('en') %> <%= l.ingredient.unit %></span></div>
+          <% }) %>
+          <a class="btn btn-secondary btn-sm" style="width: 100%; margin-top: var(--s-smd)" href="<%= g.whatsapp %>" target="_blank" rel="noopener">Send order on WhatsApp</a>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<%- include('../partials/owner-foot') %>

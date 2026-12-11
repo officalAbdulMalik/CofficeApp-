@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · <%= brand.name %> owner</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/owner.css">
+</head>
+<body class="owner">
+<div class="shell">
+  <aside class="sidebar">
+    <a class="logo" href="<%= withBranch('/owner') %>"><span class="logo-mark" aria-hidden="true">✦</span><%= brand.name %></a>
+    <form class="branch-picker" method="get">
+      <label for="branch">Branch</label>
+      <select id="branch" name="branch" onchange="this.form.submit()">
+        <% branches.forEach((b) => { %>
+          <option value="<%= b.id %>"<%= b.id === branch.id ? ' selected' : '' %>><%= b.name %> <%= b.area %></option>
+        <% }) %>
+      </select>
+      <noscript><button class="btn btn-secondary btn-sm" type="submit">Switch</button></noscript>
+    </form>
+    <nav class="side-nav" aria-label="Owner panel">
+      <% nav.forEach((n) => { %>
+        <a href="<%= withBranch(n.href) %>"<%- n.id === page ? ' aria-current="page"' : '' %>><%= n.label %></a>
+      <% }) %>
+    </nav>
+    <div class="who">Signed in as Owner · sample data</div>
+  </aside>
+  <main class="main">

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %></title>
+  <meta name="description" content="<%= brand.name %>: specialty coffee in Karachi. See live wait times, browse the menu, order ahead in the app and pick up without the queue.">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1F1A17">
+  <link rel="preload" href="/fonts/BricolageGrotesque-ExtraBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/"><span class="logo-mark" aria-hidden="true">✦</span><%= brand.name %></a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="/#menu">Menu</a>
+      <% if (brand.features.coffeePass) { %><a href="/#coffee-pass">Coffee Pass</a><% } %>
+      <a href="/#beans">Beans</a>
+      <a href="/#locations">Locations</a>
+    </nav>
+    <a class="btn btn-primary btn-sm" href="/#app">Order ahead</a>
+  </div>
+</header>

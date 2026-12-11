@@ -1,0 +1,82 @@
+<%- include('../partials/owner-head') %>
+<%
+  const channels = [['push', 'Push'], ['whatsapp', 'WhatsApp'], ['sms', 'SMS'], ['email', 'Email']];
+  const d = draft ?? { segment: segments[1], channel: 'whatsapp', message: '', offer: 'Free extra shot', expiry: '', sendAt: '' };
+%>
+<div class="page-head">
+  <div>
+    <h1>Customers &amp; rewards</h1>
+    <p>Who’s coming back, who’s slipping away, and what to send them</p>
+  </div>
+</div>
+
+<div class="segments" style="margin-bottom: var(--s-md)">
+  <% segments.forEach((s) => { %>
+    <div class="card segment">
+      <div class="count num"><%= s.count %></div>
+      <strong><%= s.name %></strong>
+      <span><%= s.rule %></span>
+      <span style="margin-top: 6px"><%= s.trend %></span>
+    </div>
+  <% }) %>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <h2>New campaign</h2>
+    <% if (draft && draft.message) { %>
+      <p class="callout good" role="status" style="margin-bottom: var(--s-md)">Draft ready for <%= draft.segment.count %> customers in <%= draft.segment.name %>. Sending arrives with the API, so nothing was sent.</p>
+    <% } else if (draft) { %>
+      <p class="callout bad" role="alert" style="margin-bottom: var(--s-md)">Write a message before saving.</p>
+    <% } %>
+    <form class="compose" method="post" action="<%= withBranch('/owner/customers/campaigns') %>">
+      <div class="field">
+        <label for="segment">Send to</label>
+        <select id="segment" name="segment">
+          <% segments.forEach((s) => { %><option value="<%= s.id %>"<%= s.id === d.segment.id ? ' selected' : '' %>><%= s.name %> (<%= s.count %>)</option><% }) %>
+        </select>
+      </div>
+      <fieldset class="radio-chips">
+        <legend>Channel</legend>
+        <% channels.forEach(([value, label]) => { %>
+          <label><input type="radio" name="channel" value="<%= value %>"<%= value === d.channel ? ' checked' : '' %>><span><%= label %></span></label>
+        <% }) %>
+      </fieldset>
+      <div class="field">
+        <label for="message">Message</label>
+        <textarea id="message" name="message" maxlength="300" placeholder="We miss you! Your next drink comes with a free extra shot."><%= d.message %></textarea>
+      </div>
+      <div class="row-2">
+        <div class="field"><label for="offer">Offer</label><input id="offer" name="offer" value="<%= d.offer %>"></div>
+        <div class="field"><label for="expiry">Offer expires</label><input id="expiry" name="expiry" type="date" value="<%= d.expiry %>"></div>
+      </div>
+      <div class="field"><label for="sendAt">Send time</label><input id="sendAt" name="sendAt" type="datetime-local" value="<%= d.sendAt %>"></div>
+      <button class="btn btn-primary" type="submit">Save campaign</button>
+    </form>
+  </section>
+
+  <div class="stack">
+    <section class="card panel">
+      <h2>Program rules</h2>
+      <ul class="rules"><% rules.forEach((r) => { %><li><%= r %></li><% }) %></ul>
+    </section>
+    <section class="card panel">
+      <h2>Recent campaigns</h2>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Campaign</th><th class="r">Redeemed</th><th class="r">Revenue</th></tr></thead>
+          <tbody>
+            <% campaigns.forEach((c) => { %>
+              <tr>
+                <td><strong><%= c.name %></strong><br><span class="muted" style="font-size: 12px"><%= c.channel %> · <%= c.segment %> · <%= c.sent %> sent</span></td>
+                <td class="r num"><%= c.redeemed %> <span class="muted">(<%= Math.round(c.redeemed / c.sent * 100) %>%)</span></td>
+                <td class="r num"><%= money(c.revenue) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+<%- include('../partials/owner-foot') %>
