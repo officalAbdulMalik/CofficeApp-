@@ -8,15 +8,23 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/context_ext.dart';
 import '../../../../core/widgets/brew_card.dart';
+import '../../../../core/widgets/qty_stepper.dart';
 import '../../domain/cart.dart';
 import '../cart_controller.dart';
 
-/// Cart lines; swipe a line away to remove it (screen readers get a
-/// "Remove" action instead).
+/// Cart lines with − and +; going below 1 or swiping a line away removes it
+/// (screen readers get a "Remove" action too).
 class CartLinesCard extends ConsumerWidget {
-  const CartLinesCard({super.key, required this.cart});
+  const CartLinesCard({
+    super.key,
+    required this.cart,
+    this.soldOutIds = const {},
+  });
 
   final Cart cart;
+
+  /// Items that sold out, or left the menu, since they were added.
+  final Set<int> soldOutIds;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,6 +42,8 @@ class CartLinesCard extends ConsumerWidget {
               child: _LineTile(
                 line: cart.lines[i],
                 isLast: i == cart.lines.length - 1,
+                isSoldOut: soldOutIds.contains(cart.lines[i].itemId),
+                onQty: (qty) => controller.setQty(i, qty),
                 onRemove: () => controller.removeAt(i),
               ),
             ),
@@ -74,12 +84,18 @@ class _LineTile extends ConsumerWidget {
   const _LineTile({
     required this.line,
     required this.isLast,
+    required this.isSoldOut,
+    required this.onQty,
     required this.onRemove,
   });
 
   final CartLine line;
   final bool isLast;
+  final bool isSoldOut;
+  final ValueChanged<int> onQty;
   final VoidCallback onRemove;
+
+  static const _maxQty = 20;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,27 +115,37 @@ class _LineTile extends ConsumerWidget {
         decoration: BoxDecoration(
           border: isLast ? null : Border(bottom: BorderSide(color: c.divider)),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: context.text.titleSmall),
-                  if (detail.isNotEmpty)
-                    Text(detail, style: context.text.bodySmall),
-                ],
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: Text(title, style: context.text.titleSmall)),
+                SizedBox(width: AppSpacing.smd.w),
+                Text(
+                  money(line.totalMinor),
+                  style: AppTypography.numeric(15).copyWith(color: c.ink),
+                ),
+              ],
             ),
-            SizedBox(width: AppSpacing.sm.w),
-            Text(
-              context.l10n.cartQty(line.qty),
-              style: context.text.labelMedium?.copyWith(color: c.inkMuted),
-            ),
-            SizedBox(width: AppSpacing.smd.w),
-            Text(
-              money(line.totalMinor),
-              style: AppTypography.numeric(15).copyWith(color: c.ink),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isSoldOut ? context.l10n.cartSoldOut : detail,
+                    style: context.text.bodySmall?.copyWith(
+                      color: isSoldOut ? c.danger : null,
+                    ),
+                  ),
+                ),
+                QtyStepper(
+                  value: line.qty,
+                  min: 0,
+                  max: _maxQty,
+                  onChanged: onQty,
+                ),
+              ],
             ),
           ],
         ),

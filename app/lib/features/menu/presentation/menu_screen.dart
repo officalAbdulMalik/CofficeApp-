@@ -10,6 +10,8 @@ import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../branches/presentation/branch_providers.dart';
+import '../../branches/presentation/widgets/branch_status_text.dart';
 import '../../cart/presentation/widgets/view_cart_bar.dart';
 import '../domain/menu_item.dart';
 import 'menu_providers.dart';
@@ -44,6 +46,7 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final menu = ref.watch(menuProvider);
+    final branch = ref.watch(selectedBranchProvider);
     final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
@@ -70,6 +73,17 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       ),
                     ),
                     SizedBox(height: AppSpacing.smd.h),
+                    if (branch != null) ...[
+                      Text(
+                        '${branch.fullName} · ${branch.statusText(l10n)}',
+                        style: context.text.bodySmall?.copyWith(
+                          color: branch.isTakingAppOrders
+                              ? null
+                              : context.colors.danger,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.sm.h),
+                    ],
                     TextField(
                       controller: _search,
                       textInputAction: TextInputAction.search,
@@ -83,15 +97,19 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
               ),
               Expanded(
                 child: switch (menu) {
+                  AsyncData(:final value) when value.categories.isEmpty =>
+                    EmptyState(
+                      icon: Icons.coffee_outlined,
+                      title: l10n.menuEmptyTitle,
+                      message: l10n.menuEmptyMessage,
+                    ),
                   AsyncData(:final value) => _MenuBody(
                     menu: value,
                     query: _search.text,
-                    categoryId: _categoryId ?? value.categories.first.id,
+                    categoryId: value.categoryOrFirst(_categoryId),
                     onCategory: (id) => setState(() => _categoryId = id),
                   ),
-                  AsyncError() => ErrorState(
-                    onRetry: () => ref.invalidate(menuProvider),
-                  ),
+                  AsyncError() => ErrorState(onRetry: () => reloadMenu(ref)),
                   _ => Padding(
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.screen.w,

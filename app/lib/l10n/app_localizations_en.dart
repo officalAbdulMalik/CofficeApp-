@@ -363,18 +363,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get commonComingSoon => 'Coming soon';
-
-  @override
   String get cartTitle => 'Your cart';
 
   @override
   String get cartRemove => 'Remove';
-
-  @override
-  String cartQty(int count) {
-    return '×$count';
-  }
 
   @override
   String cartPickupAtBranch(String branch) {
@@ -418,12 +410,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cartPausedMessage =>
       'App ordering is paused for a moment. Order at the counter, or try again soon.';
-
-  @override
-  String get cartPayWith => 'Pay with';
-
-  @override
-  String get cartPayAtCheckout => 'Sign in to choose a card';
 
   @override
   String get cartSubtotal => 'Subtotal';
@@ -614,14 +600,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orderReceivedBody =>
-      'The bar will start it in a moment. We will notify you when it is on the shelf.';
+      'The bar will start it in a moment. This page tells you when it is on the shelf.';
 
   @override
   String get orderMakingTitle => 'Making your drinks';
 
   @override
   String get orderMakingBody =>
-      'We will notify you when it is on the shelf. Skip the queue and go straight to pickup.';
+      'This page tells you when it is on the shelf. Skip the queue and go straight to pickup.';
 
   @override
   String get orderReadyTitle => 'Your order is ready';
@@ -664,9 +650,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String orderLateConfirmed(String time) {
     return 'We told the bar. Pickup moved to $time.';
   }
-
-  @override
-  String get orderTaxIncluded => 'Tax included';
 
   @override
   String get orderBranch => 'Branch';
@@ -725,10 +708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get accountPaymentMethods => 'Payment methods';
-
-  @override
-  String get accountNoCard => 'No card saved';
+  String get accountPaymentMethods => 'How you pay';
 
   @override
   String get accountFavouriteBranch => 'Favourite branch';
@@ -778,7 +758,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteLoseHistory => 'Your order history and saved usual';
 
   @override
-  String get deleteLoseCards => 'Saved cards and profile details';
+  String get deleteLoseCards => 'Your name, phone number and birthday';
 
   @override
   String get deletePurgeNote =>
@@ -908,9 +888,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'One drink every day for one monthly price. Cancel any time.';
 
   @override
-  String get rewardsSeeCoffeePass => 'See the Coffee Pass';
-
-  @override
   String get rewardsHowItWorks => 'How it works';
 
   @override
@@ -919,7 +896,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rewardsHowInvite => 'Invite a friend: you both get 2 stamps';
+  String get rewardsHowInvite =>
+      'Invite a friend: you both get 2 stamps after their first paid order';
 
   @override
   String get posTitle => 'Counter';
@@ -1110,4 +1088,467 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get staffOpenQueue => 'Bar queue';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get commonSave => 'Save';
+
+  @override
+  String get commonSaved => 'Saved';
+
+  @override
+  String get commonLinkFailed => 'We couldn\'t open that page.';
+
+  @override
+  String get errorBranchClosed =>
+      'This branch is closed right now. Pick another branch or come back when it opens.';
+
+  @override
+  String get errorTooManyOpenOrders =>
+      'Pick up your open orders before placing another one.';
+
+  @override
+  String get errorRewardUnavailable =>
+      'That reward was already used or has expired.';
+
+  @override
+  String get errorPaymentRequired => 'Take payment before handing this over.';
+
+  @override
+  String get errorManagerPin => 'That isn\'t a manager\'s PIN.';
+
+  @override
+  String get errorAlreadyClocked => 'That person is already clocked in or out.';
+
+  @override
+  String get errorOpenOrder =>
+      'You have an order on the way. Pick it up first, then delete your account.';
+
+  @override
+  String get errorBadStatus => 'This order already moved on. Check its status.';
+
+  @override
+  String get errorTooLate => 'We can hold an order for up to 30 minutes.';
+
+  @override
+  String get signInStaffHint => 'Team members: enter your 4-digit PIN instead.';
+
+  @override
+  String get signInInviteLabel => 'Invite code';
+
+  @override
+  String get signInInviteHint =>
+      'Optional · from a friend, you both get 2 stamps';
+
+  @override
+  String get signInInvitePlaceholder => 'ABC123';
+
+  @override
+  String get signInInviteError => 'That invite code isn\'t right.';
+
+  @override
+  String get signInNameError => 'Enter your name.';
+
+  @override
+  String get signInRateLimited =>
+      'Too many tries. Wait a while, then ask for a new code.';
+
+  @override
+  String get homeBranchClosed => 'Closed right now';
+
+  @override
+  String get homeInbox => 'Messages';
+
+  @override
+  String homeInboxUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Messages, $count new',
+      one: 'Messages, 1 new',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get inboxTitle => 'Messages';
+
+  @override
+  String get inboxEmptyTitle => 'No messages yet';
+
+  @override
+  String get inboxEmptyMessage =>
+      'We tell you here when your order is ready or a reward is waiting.';
+
+  @override
+  String get cartPayAtPickup => 'Pay when you pick up';
+
+  @override
+  String get cartPayAtPickupHint => 'Cash, card or QR at the counter';
+
+  @override
+  String cartPlaceOrder(String amount) {
+    return 'Place order · $amount';
+  }
+
+  @override
+  String get cartUseReward => 'Use your free drink';
+
+  @override
+  String get cartRewardDiscount => 'Free drink';
+
+  @override
+  String get cartSoldOut => 'Sold out. Remove it to continue.';
+
+  @override
+  String cartQtyOf(String item, int count) {
+    return '$item, quantity $count';
+  }
+
+  @override
+  String get orderDiscount => 'Free drink';
+
+  @override
+  String get orderTip => 'Tip';
+
+  @override
+  String get orderTax => 'Tax';
+
+  @override
+  String get orderPayAtCounter => 'Pay at the counter';
+
+  @override
+  String orderToPay(String amount) {
+    return '$amount to pay at the counter';
+  }
+
+  @override
+  String get orderPaidCash => 'Cash';
+
+  @override
+  String get orderPaidCard => 'Card';
+
+  @override
+  String get orderPaidQr => 'QR pay';
+
+  @override
+  String get orderPaidReward => 'Free drink';
+
+  @override
+  String get orderRefunded => 'Refunded';
+
+  @override
+  String get orderNotCharged => 'Not charged';
+
+  @override
+  String get orderCancelledRefunded =>
+      'This order was cancelled and your payment was refunded.';
+
+  @override
+  String orderCancelledReason(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get orderReadyBodyNoShelf =>
+      'Ask for it at the bar. Skip the queue and grab it.';
+
+  @override
+  String get ordersLoadOlder => 'Show older orders';
+
+  @override
+  String get orderStatusReady => 'ready';
+
+  @override
+  String get accountPayAtPickup => 'At the counter, when you pick up';
+
+  @override
+  String get editProfileTitle => 'Your details';
+
+  @override
+  String get helpTitle => 'Help & support';
+
+  @override
+  String helpCall(String branch) {
+    return 'Call $branch';
+  }
+
+  @override
+  String helpDirections(String branch) {
+    return 'Directions to $branch';
+  }
+
+  @override
+  String get helpMessageLabel => 'Send us a message';
+
+  @override
+  String helpMessageAbout(String code) {
+    return 'About order $code';
+  }
+
+  @override
+  String get helpMessageHint => 'Tell us what happened';
+
+  @override
+  String get helpSend => 'Send message';
+
+  @override
+  String get helpSent => 'Thanks. The café has your message.';
+
+  @override
+  String get rewardsInviteTitle => 'Your invite code';
+
+  @override
+  String get rewardsInviteCopy => 'Copy invite code';
+
+  @override
+  String get rewardsInviteCopied => 'Invite code copied';
+
+  @override
+  String get rewardsEmpty => 'No rewards yet. Keep collecting stamps.';
+
+  @override
+  String get menuEmptyTitle => 'The menu is being updated';
+
+  @override
+  String get menuEmptyMessage => 'Check back in a little while.';
+
+  @override
+  String posEditLine(String item) {
+    return 'Edit $item';
+  }
+
+  @override
+  String get posRemoveLine => 'Remove from order';
+
+  @override
+  String get posLineSave => 'Update order';
+
+  @override
+  String posDetails(String name, String place) {
+    return '$name · $place';
+  }
+
+  @override
+  String get posTakeaway => 'Takeaway';
+
+  @override
+  String get posDetailsTitle => 'Name and table';
+
+  @override
+  String get posNameLabel => 'Name on cup';
+
+  @override
+  String get posTableLabel => 'Table';
+
+  @override
+  String get posTableHint => 'Leave empty for takeaway';
+
+  @override
+  String get posUseReward => 'Use free drink';
+
+  @override
+  String get posClearOrder => 'Clear order';
+
+  @override
+  String posFailed(String reason) {
+    return 'Not sent. $reason Tap pay again; it will never be sent twice.';
+  }
+
+  @override
+  String get queueOffline => 'Offline · showing the last tickets we got';
+
+  @override
+  String queueTakePayment(String amount) {
+    return 'Take $amount';
+  }
+
+  @override
+  String queueTakePaymentBody(String code) {
+    return 'Order $code is not paid yet. How did they pay?';
+  }
+
+  @override
+  String queueToPay(String amount) {
+    return 'To pay $amount';
+  }
+
+  @override
+  String get queuePaid => 'Paid';
+
+  @override
+  String queueLate(int minutes) {
+    return 'Running $minutes min late';
+  }
+
+  @override
+  String get queueCancel => 'Cancel order';
+
+  @override
+  String queueCancelTitle(String code) {
+    return 'Cancel order $code?';
+  }
+
+  @override
+  String get queueCancelReason => 'Reason';
+
+  @override
+  String get queueCancelReasonHint => 'Shown to the customer';
+
+  @override
+  String get queueManagerPin => 'Manager PIN';
+
+  @override
+  String get queueManagerPinHint => 'Needed to refund a paid order';
+
+  @override
+  String get queueCancelConfirm => 'Cancel order';
+
+  @override
+  String get queueCancelKeep => 'Keep order';
+
+  @override
+  String queueCancelRefund(String amount) {
+    return 'They paid $amount. Give it back before you confirm.';
+  }
+
+  @override
+  String get queueSwitchBranch => 'Switch branch';
+
+  @override
+  String get queueColumnEmpty => 'Nothing here';
+
+  @override
+  String get queueLogOutTitle => 'Log out of this tablet?';
+
+  @override
+  String get queueLogOutMessage =>
+      'You need your phone number and PIN to sign in again.';
+
+  @override
+  String queueTicketTime(String code) {
+    return 'Order $code';
+  }
+
+  @override
+  String get clockTitle => 'Clock in or out';
+
+  @override
+  String get clockOpen => 'Clock in or out';
+
+  @override
+  String get clockPin => 'Your PIN';
+
+  @override
+  String get clockPinHint => '4 digits';
+
+  @override
+  String get clockIn => 'Clock in';
+
+  @override
+  String get clockOut => 'Clock out';
+
+  @override
+  String get clockPinError => 'No one here has that PIN.';
+
+  @override
+  String clockedIn(String name, String time) {
+    return '$name clocked in at $time';
+  }
+
+  @override
+  String clockedOut(String name, String time) {
+    return '$name clocked out at $time';
+  }
+
+  @override
+  String get shiftsTitle => 'Your next shifts';
+
+  @override
+  String get shiftsEmpty => 'No shifts published yet.';
+
+  @override
+  String shiftTime(String day, String starts, String ends) {
+    return '$day · $starts to $ends';
+  }
+
+  @override
+  String get dayTitle => 'Day close';
+
+  @override
+  String get dayOrders => 'Orders';
+
+  @override
+  String get daySales => 'Sales';
+
+  @override
+  String get dayTips => 'Tips';
+
+  @override
+  String get dayRefunds => 'Refunds';
+
+  @override
+  String get dayCash => 'Cash in the drawer';
+
+  @override
+  String get dayCard => 'Card';
+
+  @override
+  String get dayQr => 'QR pay';
+
+  @override
+  String dayOpenOrders(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Finish or cancel $count open orders first.',
+      one: 'Finish or cancel 1 open order first.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayCounted => 'Cash counted';
+
+  @override
+  String get dayCountedHint => 'Count the drawer, without the float';
+
+  @override
+  String get dayNote => 'Note';
+
+  @override
+  String get dayNoteHint => 'Optional · why the count differs';
+
+  @override
+  String get dayDifferenceNone => 'The drawer matches.';
+
+  @override
+  String dayDifferenceOver(String amount) {
+    return '$amount more than expected';
+  }
+
+  @override
+  String dayDifferenceShort(String amount) {
+    return '$amount less than expected';
+  }
+
+  @override
+  String get dayClose => 'Close the day';
+
+  @override
+  String get dayConfirmTitle => 'Close the day?';
+
+  @override
+  String get dayConfirmMessage =>
+      'Today’s totals are saved for the owner and can’t be changed afterwards.';
+
+  @override
+  String dayClosed(String amount) {
+    return 'Today is closed. Counted cash: $amount.';
+  }
+
+  @override
+  String get dayAmountError => 'Enter an amount.';
 }

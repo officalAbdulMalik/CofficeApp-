@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/models/money_format.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -18,11 +20,17 @@ class TicketCard extends StatelessWidget {
     required this.order,
     required this.now,
     required this.onAction,
+    required this.onCancel,
+    this.isBusy = false,
   });
 
   final Order order;
   final DateTime now;
   final VoidCallback onAction;
+  final VoidCallback onCancel;
+
+  /// A change to this ticket is on its way to the server.
+  final bool isBusy;
 
   @override
   Widget build(BuildContext context) {
@@ -60,8 +68,15 @@ class TicketCard extends StatelessWidget {
               Flexible(
                 child: _WaitLabel(order: order, now: now),
               ),
+              IconButton(
+                tooltip: l10n.queueCancel,
+                onPressed: isBusy ? null : onCancel,
+                iconSize: AppSizes.iconSm.r,
+                icon: const Icon(Icons.close_rounded),
+              ),
             ],
           ),
+          _TicketNotes(order: order),
           SizedBox(height: AppSpacing.sm.h),
           for (final line in order.lines)
             Padding(
@@ -76,7 +91,7 @@ class TicketCard extends StatelessWidget {
             ),
           SizedBox(height: AppSpacing.sm.h),
           FilledButton(
-            onPressed: onAction,
+            onPressed: isBusy ? null : onAction,
             style: FilledButton.styleFrom(
               backgroundColor: actionBg,
               foregroundColor: c.onPrimary,
@@ -107,7 +122,7 @@ class _ChannelTag extends StatelessWidget {
             ),
             OrderChannel.web => l10n.queueChannelWeb,
             OrderChannel.counter => l10n.queueChannelCounter,
-            OrderChannel.table => l10n.queueChannelTable,
+            OrderChannel.table => order.tableLabel ?? l10n.queueChannelTable,
           };
     return Container(
       padding: EdgeInsets.symmetric(
@@ -122,6 +137,37 @@ class _ChannelTag extends StatelessWidget {
         label,
         style: context.text.labelSmall?.copyWith(color: c.inkMuted),
       ),
+    );
+  }
+}
+
+/// Order code, what is still to pay, and whether the customer runs late.
+class _TicketNotes extends ConsumerWidget {
+  const _TicketNotes({required this.order});
+
+  final Order order;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final c = context.colors;
+    final money = ref.watch(moneyFormatProvider);
+    final style = context.text.labelMedium;
+    return Wrap(
+      spacing: AppSpacing.sm.w,
+      children: [
+        Text(order.code, style: style?.copyWith(color: c.inkMuted)),
+        if (order.isPaymentDue)
+          Text(
+            l10n.queueToPay(money(order.totalMinor)),
+            style: style?.copyWith(color: c.accentLight),
+          ),
+        if (order.lateMinutes > 0)
+          Text(
+            l10n.queueLate(order.lateMinutes),
+            style: style?.copyWith(color: c.accentLight),
+          ),
+      ],
     );
   }
 }

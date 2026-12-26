@@ -73,9 +73,7 @@ class PosRail extends ConsumerWidget {
                   foregroundColor: c.onInverse,
                   side: BorderSide(color: c.inverseBorder),
                 ),
-                onPressed: () => ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(l10n.commonComingSoon))),
+                onPressed: () => context.goNamed(AppRoutes.staffDayClose.name),
                 child: Text(l10n.posDayClose),
               ),
             ],

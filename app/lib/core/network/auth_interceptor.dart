@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import '../storage/token_store.dart';
 
-/// Adds the Sanctum bearer token and reports 401s so the session can end.
+/// Adds the bearer token and reports 401s so the session can end.
 class AuthInterceptor extends Interceptor {
   AuthInterceptor({required this.tokens, required this.onUnauthorized});
 

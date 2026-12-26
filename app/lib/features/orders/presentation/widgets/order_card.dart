@@ -32,7 +32,10 @@ class OrderCard extends ConsumerWidget {
     final status = switch (order.status) {
       OrderStatus.received => l10n.orderStatusReceived,
       OrderStatus.making => l10n.orderStatusMaking,
-      OrderStatus.ready => l10n.orderStatusReadyShelf(order.shelfCode ?? ''),
+      OrderStatus.ready => switch (order.shelfCode) {
+        final String shelf => l10n.orderStatusReadyShelf(shelf),
+        null => l10n.orderStatusReady,
+      },
       OrderStatus.pickedUp when order.isFreeReward => l10n.ordersFreeReward,
       OrderStatus.pickedUp => order.tableLabel ?? l10n.ordersPickedUp,
       OrderStatus.cancelled => l10n.ordersCancelled,

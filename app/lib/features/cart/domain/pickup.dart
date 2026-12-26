@@ -5,6 +5,13 @@ final class PickupSlot {
 
   final DateTime start;
   final bool isFull;
+
+  /// Same time even after the slots load again.
+  @override
+  bool operator ==(Object other) => other is PickupSlot && other.start == start;
+
+  @override
+  int get hashCode => start.hashCode;
 }
 
 /// ASAP by default; a slot only after the customer taps "Change".

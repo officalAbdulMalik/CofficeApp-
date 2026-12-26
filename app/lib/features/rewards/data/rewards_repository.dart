@@ -1,31 +1,39 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/network/api_call.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/live_query.dart';
+import '../../../core/network/live_updates.dart';
 import '../domain/rewards_summary.dart';
 
+/// Stamps and free drinks (section 7 `GET /me/rewards`).
 abstract interface class RewardsRepository {
-  Future<RewardsSummary> fetchSummary();
+  /// Emits the balance at once, then again after orders change it.
+  Stream<RewardsSummary> watchSummary();
 }
 
-/// Sara's seed loyalty: 7 of 10 stamps and a birthday drink.
-final class SampleRewardsRepository implements RewardsRepository {
-  SampleRewardsRepository({DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+final class ApiRewardsRepository implements RewardsRepository {
+  const ApiRewardsRepository(this._dio, this._live);
 
-  final DateTime Function() _clock;
+  final Dio _dio;
+  final LiveUpdates _live;
 
   @override
-  Future<RewardsSummary> fetchSummary() async => RewardsSummary(
-    stamps: 7,
-    rewards: [
-      Reward(
-        title: 'Free birthday drink',
-        detail: 'Any size',
-        expiresAt: _clock().add(const Duration(days: 7)),
-      ),
-    ],
+  Stream<RewardsSummary> watchSummary() => liveQuery(
+    _live,
+    topics: const {LiveTopic.orders, LiveTopic.notifications},
+    pollEvery: const Duration(seconds: 30),
+    fetch: () => apiCall(() async {
+      final response = await _dio.get<Map<String, Object?>>('/me/rewards');
+      return RewardsSummary.fromJson(response.data!);
+    }),
   );
 }
 
 final rewardsRepositoryProvider = Provider<RewardsRepository>(
-  (ref) => SampleRewardsRepository(),
+  (ref) => ApiRewardsRepository(
+    ref.watch(apiClientProvider),
+    ref.watch(liveUpdatesProvider),
+  ),
 );

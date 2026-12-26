@@ -1,31 +1,27 @@
 import 'dart:async';
 
-import '../domain/order.dart';
-import 'order_repository.dart';
+import 'package:brewline_app/core/network/api_exception.dart';
+import 'package:brewline_app/features/orders/data/order_repository.dart';
+import 'package:brewline_app/features/orders/domain/order.dart';
+
 import 'sample_orders.dart';
 
-/// In-memory queue used until the API and Reverb exist. With
-/// [simulateBarista] on, new app orders move to Making and Ready on their
-/// own so the customer flow can be tried end to end on one phone.
+/// In-memory orders for tests, following the server's rules.
 final class SampleOrderRepository implements OrderRepository {
-  SampleOrderRepository({
-    DateTime Function()? clock,
-    this.simulateBarista = false,
-    this.makingAfter = const Duration(seconds: 12),
-    this.readyAfter = const Duration(seconds: 25),
-    List<Order>? seed,
-  }) : _clock = clock ?? DateTime.now {
+  SampleOrderRepository({DateTime Function()? clock, List<Order>? seed})
+    : _clock = clock ?? DateTime.now {
     _orders = seed ?? SampleOrders.seed(_clock());
   }
 
   final DateTime Function() _clock;
-  final bool simulateBarista;
-  final Duration makingAfter;
-  final Duration readyAfter;
 
+  /// Thrown by the next call that changes something.
+  ApiException? nextError;
+
+  final drafts = <OrderDraft>[];
+  final keys = <String>[];
   late List<Order> _orders;
   final _byIdempotencyKey = <String, Order>{};
-  final _timers = <Timer>[];
   final _changes = StreamController<List<Order>>.broadcast();
 
   static const _shelves = [
@@ -42,7 +38,9 @@ final class SampleOrderRepository implements OrderRepository {
   ];
 
   @override
-  Stream<List<Order>> watchOrders() async* {
+  Stream<List<Order>> watchOrders([
+    OrderScope scope = const MyOrders(),
+  ]) async* {
     yield _sorted;
     yield* _changes.stream;
   }
@@ -50,11 +48,28 @@ final class SampleOrderRepository implements OrderRepository {
   List<Order> get _sorted =>
       [..._orders]..sort((a, b) => b.placedAt.compareTo(a.placedAt));
 
+  void _failIfAsked() {
+    final error = nextError;
+    nextError = null;
+    if (error != null) throw error;
+  }
+
+  @override
+  Future<OrderPage> fetchHistory(int page) async =>
+      (orders: page == 1 ? _sorted : const <Order>[], hasMore: false);
+
+  @override
+  Future<Order> fetchOrder(int orderId) async =>
+      _find(orderId) ?? (throw const NotFoundException());
+
   @override
   Future<Order> placeOrder(
     OrderDraft draft, {
     required String idempotencyKey,
   }) async {
+    keys.add(idempotencyKey);
+    _failIfAsked();
+    drafts.add(draft);
     final existing = _byIdempotencyKey[idempotencyKey];
     if (existing != null) return existing;
 
@@ -79,37 +94,62 @@ final class SampleOrderRepository implements OrderRepository {
       statusChangedAt: now,
       lines: draft.lines,
       taxMinor: draft.taxMinor,
-      paymentLabel: draft.paymentLabel,
-      tipMinor: draft.tipMinor,
+      paymentMethod: draft.paymentMethod,
+      paymentStatus: draft.isCounter
+          ? PaymentStatus.paid
+          : PaymentStatus.pending,
+      hasUsedReward: draft.rewardId != null,
     );
     _orders = [..._orders, order];
     _byIdempotencyKey[idempotencyKey] = order;
     _emit();
 
-    final isRemote =
-        draft.channel == OrderChannel.app || draft.channel == OrderChannel.web;
-    if (simulateBarista && isRemote) {
-      _timers
-        ..add(Timer(makingAfter, () => _advance(id, OrderStatus.making)))
-        ..add(Timer(readyAfter, () => _advance(id, OrderStatus.ready)));
-    }
     return order;
   }
 
   @override
-  Future<void> setStatus(int orderId, OrderStatus status) async =>
-      _apply(orderId, status);
-
-  @override
-  Future<void> delayPickup(int orderId, Duration by) async {
-    _update(orderId, (o) => o.copyWith(pickupAt: o.pickupAt.add(by)));
+  Future<void> setStatus(
+    int orderId,
+    OrderStatus status, {
+    PaymentMethod? payment,
+  }) async {
+    _failIfAsked();
+    if (payment != null) {
+      _update(
+        orderId,
+        (o) => o.copyWith(
+          paymentMethod: payment,
+          paymentStatus: PaymentStatus.paid,
+        ),
+      );
+    }
+    _apply(orderId, status);
   }
 
-  /// Simulated barista steps never move an order backwards.
-  void _advance(int orderId, OrderStatus status) {
-    final current = _find(orderId);
-    if (current == null || current.status.index >= status.index) return;
-    _apply(orderId, status);
+  @override
+  Future<void> cancelOrder(
+    int orderId, {
+    required String reason,
+    String? managerPin,
+  }) async {
+    _failIfAsked();
+    _update(
+      orderId,
+      (o) => o.copyWith(status: OrderStatus.cancelled, cancelReason: reason),
+    );
+  }
+
+  @override
+  Future<Order> delayPickup(int orderId) async {
+    _failIfAsked();
+    _update(
+      orderId,
+      (o) => o.copyWith(
+        pickupAt: o.pickupAt.add(const Duration(minutes: 10)),
+        lateMinutes: o.lateMinutes + 10,
+      ),
+    );
+    return fetchOrder(orderId);
   }
 
   void _apply(int orderId, OrderStatus status) {
@@ -152,10 +192,5 @@ final class SampleOrderRepository implements OrderRepository {
     if (!_changes.isClosed) _changes.add(_sorted);
   }
 
-  void dispose() {
-    for (final t in _timers) {
-      t.cancel();
-    }
-    unawaited(_changes.close());
-  }
+  void dispose() => unawaited(_changes.close());
 }

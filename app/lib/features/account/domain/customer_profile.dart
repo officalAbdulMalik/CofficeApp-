@@ -4,18 +4,25 @@ final class CustomerProfile {
     required this.name,
     required this.phone,
     this.birthday,
-    this.paymentLabel,
+    this.favouriteBranchId,
     this.isOrderNotificationsOn = true,
   });
 
+  factory CustomerProfile.fromJson(Map<String, Object?> json) =>
+      CustomerProfile(
+        name: json['name']! as String,
+        phone: json['phone'] as String? ?? '',
+        birthday: DateTime.tryParse(json['birthday'] as String? ?? ''),
+        favouriteBranchId: json['favourite_branch_id'] as int?,
+        isOrderNotificationsOn: json['order_notifications']! as bool,
+      );
+
   final String name;
 
-  /// Display form with country code, e.g. "+92 300 1234567".
+  /// With country code, e.g. "+923001234567".
   final String phone;
   final DateTime? birthday;
-
-  /// Default payment method, e.g. "Visa ···· 4417". Null when none saved.
-  final String? paymentLabel;
+  final int? favouriteBranchId;
   final bool isOrderNotificationsOn;
 
   /// Letter shown in the avatar.
@@ -24,12 +31,13 @@ final class CustomerProfile {
   CustomerProfile copyWith({
     String? name,
     DateTime? birthday,
+    int? favouriteBranchId,
     bool? isOrderNotificationsOn,
   }) => CustomerProfile(
     name: name ?? this.name,
     phone: phone,
     birthday: birthday ?? this.birthday,
-    paymentLabel: paymentLabel,
+    favouriteBranchId: favouriteBranchId ?? this.favouriteBranchId,
     isOrderNotificationsOn:
         isOrderNotificationsOn ?? this.isOrderNotificationsOn,
   );

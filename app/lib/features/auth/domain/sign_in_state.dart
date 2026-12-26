@@ -1,15 +1,19 @@
-/// The three sign-in steps from the design (section 8, screen 2).
+/// The three sign-in steps from the design (section 8, screen 2). An `error`
+/// is whatever the last attempt threw; the screen turns it into words.
 sealed class SignInState {
   const SignInState();
 }
 
+/// The phone number isn't a full mobile number.
+final class InvalidPhoneException implements Exception {
+  const InvalidPhoneException();
+}
+
 final class SignInPhone extends SignInState {
-  const SignInPhone({this.isSending = false, this.hasError = false});
+  const SignInPhone({this.isSending = false, this.error});
 
   final bool isSending;
-
-  /// The number was not accepted; shown under the field.
-  final bool hasError;
+  final Object? error;
 }
 
 final class SignInCode extends SignInState {
@@ -17,7 +21,7 @@ final class SignInCode extends SignInState {
     required this.phone,
     required this.resendIn,
     this.isVerifying = false,
-    this.hasError = false,
+    this.error,
   });
 
   /// National number without the country code, e.g. "3001234567".
@@ -25,25 +29,23 @@ final class SignInCode extends SignInState {
   final Duration resendIn;
   final bool isVerifying;
 
-  /// Wrong code; the boxes clear and a message shows.
-  final bool hasError;
+  /// The code didn't work; the boxes clear and a message shows.
+  final Object? error;
 
-  SignInCode copyWith({
-    Duration? resendIn,
-    bool? isVerifying,
-    bool? hasError,
-  }) => SignInCode(
+  /// Same step a second later.
+  SignInCode countDown(Duration resendIn) => SignInCode(
     phone: phone,
-    resendIn: resendIn ?? this.resendIn,
-    isVerifying: isVerifying ?? this.isVerifying,
-    hasError: hasError ?? this.hasError,
+    resendIn: resendIn,
+    isVerifying: isVerifying,
+    error: error,
   );
 }
 
 final class SignInProfile extends SignInState {
-  const SignInProfile({this.isSaving = false});
+  const SignInProfile({this.isSaving = false, this.error});
 
   final bool isSaving;
+  final Object? error;
 }
 
 /// Signed in; the router takes over.

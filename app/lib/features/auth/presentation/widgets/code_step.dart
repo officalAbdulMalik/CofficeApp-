@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/network/api_error_message.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/context_ext.dart';
+import '../../data/auth_repository.dart';
 import '../../domain/sign_in_state.dart';
 import '../sign_in_controller.dart';
 import 'step_header.dart';
@@ -38,6 +41,7 @@ class CodeStep extends StatelessWidget {
     final l10n = context.l10n;
     final c = context.colors;
     final seconds = state.resendIn.inSeconds;
+    final failure = state.error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -49,14 +53,15 @@ class CodeStep extends StatelessWidget {
           ),
         ),
         _CodeBoxes(controller: controller, onCompleted: onCompleted),
-        if (state.hasError) ...[
+        if (failure != null) ...[
           SizedBox(height: AppSpacing.sm.h),
           Semantics(
             liveRegion: true,
-            child: Text(
-              l10n.signInCodeError,
-              style: context.text.bodySmall?.copyWith(color: c.danger),
-            ),
+            child: Text(switch (failure) {
+              InvalidCodeException() => l10n.signInCodeError,
+              RateLimitedException() => l10n.signInRateLimited,
+              _ => errorMessage(failure, l10n),
+            }, style: context.text.bodySmall?.copyWith(color: c.danger)),
           ),
         ],
         SizedBox(height: AppSpacing.smd.h),
@@ -78,6 +83,7 @@ class CodeStep extends StatelessWidget {
               TextButton(onPressed: onResend, child: Text(l10n.signInResend)),
           ],
         ),
+        Text(l10n.signInStaffHint, style: context.text.bodySmall),
       ],
     );
   }

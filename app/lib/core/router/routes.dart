@@ -63,6 +63,19 @@ abstract final class AppRoutes {
     '/account/rewards',
     RouteAccess.signedIn,
   );
+  static const editProfile = AppRoute(
+    'editProfile',
+    '/account/edit',
+    RouteAccess.signedIn,
+  );
+
+  /// Takes an optional `order` query value to report a problem with it.
+  static const help = AppRoute('help', '/account/help', RouteAccess.signedIn);
+  static const inbox = AppRoute(
+    'inbox',
+    '/account/inbox',
+    RouteAccess.signedIn,
+  );
   static const deleteAccount = AppRoute(
     'deleteAccount',
     '/account/delete',
@@ -76,6 +89,12 @@ abstract final class AppRoutes {
   );
 
   static const staffPos = AppRoute('staffPos', '/staff/pos', RouteAccess.staff);
+
+  static const staffDayClose = AppRoute(
+    'staffDayClose',
+    '/staff/day-close',
+    RouteAccess.staff,
+  );
 
   static const designGallery = AppRoute(
     'designGallery',
@@ -94,9 +113,13 @@ abstract final class AppRoutes {
     orderReceipt,
     orderStatus,
     rewards,
+    editProfile,
+    help,
+    inbox,
     deleteAccount,
     staffQueue,
     staffPos,
+    staffDayClose,
     designGallery,
   ];
 

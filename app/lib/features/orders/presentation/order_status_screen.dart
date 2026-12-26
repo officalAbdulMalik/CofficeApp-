@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/models/money_format.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
@@ -10,6 +12,7 @@ import '../../../core/widgets/app_back_button.dart';
 import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
+import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/on_inverse.dart';
 import '../../../core/widgets/pinned_action_bar.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -27,8 +30,6 @@ class OrderStatusScreen extends ConsumerWidget {
 
   final int orderId;
 
-  static const lateBy = Duration(minutes: 10);
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderByIdProvider(orderId));
@@ -38,13 +39,15 @@ class OrderStatusScreen extends ConsumerWidget {
         child: SafeArea(
           child: ContentColumn(
             child: switch (order) {
-              AsyncData(value: final Order o) => _Status(order: o),
-              AsyncData() => EmptyState(
+              AsyncData(:final value) => _Status(order: value),
+              AsyncError(error: NotFoundException()) => EmptyState(
                 icon: Icons.receipt_long_outlined,
                 title: context.l10n.orderNotFound,
+                actionLabel: context.l10n.navOrders,
+                onAction: () => context.goNamed(AppRoutes.orders.name),
               ),
               AsyncError() => ErrorState(
-                onRetry: () => ref.invalidate(allOrdersProvider),
+                onRetry: () => reloadOrder(ref, orderId),
               ),
               _ => const Center(child: CircularProgressIndicator()),
             },
@@ -61,18 +64,16 @@ class _Status extends ConsumerWidget {
   final Order order;
 
   Future<void> _runningLate(BuildContext context, WidgetRef ref) async {
-    await ref
-        .read(orderRepositoryProvider)
-        .delayPickup(order.id, OrderStatusScreen.lateBy);
-    if (!context.mounted) return;
-    final newTime = order.pickupAt.add(OrderStatusScreen.lateBy);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          context.l10n.orderLateConfirmed(orderTimeLabel(context, newTime)),
-        ),
-      ),
-    );
+    try {
+      final moved = await ref
+          .read(orderRepositoryProvider)
+          .delayPickup(order.id);
+      if (!context.mounted) return;
+      final newTime = orderTimeLabel(context, moved.pickupAt);
+      showMessage(context, context.l10n.orderLateConfirmed(newTime));
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
+    }
   }
 
   @override
@@ -84,12 +85,22 @@ class _Status extends ConsumerWidget {
       OrderStatus.making => (l10n.orderMakingTitle, l10n.orderMakingBody),
       OrderStatus.ready => (
         l10n.orderReadyTitle,
-        l10n.orderReadyBody(order.shelfCode ?? ''),
+        switch (order.shelfCode) {
+          final String shelf => l10n.orderReadyBody(shelf),
+          null => l10n.orderReadyBodyNoShelf,
+        },
       ),
       OrderStatus.pickedUp => (l10n.orderPickedUpTitle, l10n.orderPickedUpBody),
       OrderStatus.cancelled => (
         l10n.orderCancelledTitle,
-        l10n.orderCancelledBody,
+        [
+          if (order.paymentStatus == PaymentStatus.refunded)
+            l10n.orderCancelledRefunded
+          else
+            l10n.orderCancelledBody,
+          if (order.cancelReason case final String reason)
+            l10n.orderCancelledReason(reason),
+        ].join('\n'),
       ),
     };
     final overline = order.status == OrderStatus.ready
@@ -162,21 +173,33 @@ class _Status extends ConsumerWidget {
                     color: c.onInverseMuted,
                   ),
                 ),
-                SizedBox(height: AppSpacing.xl.h),
-                StatusSteps(
-                  isOnInverse: true,
-                  currentIndex: order.status.stepIndex,
-                  labels: [
-                    l10n.orderStatusReceived,
-                    l10n.orderStatusMaking,
-                    l10n.orderStepReady,
-                  ],
-                ),
-                SizedBox(height: AppSpacing.lg.h),
-                ShelfCard(
-                  shelfCode: order.shelfCode,
-                  nameOnCup: order.customerName,
-                ),
+                if (order.isActive && order.isPaymentDue) ...[
+                  SizedBox(height: AppSpacing.smd.h),
+                  Text(
+                    l10n.orderToPay(
+                      ref.watch(moneyFormatProvider)(order.totalMinor),
+                    ),
+                    textAlign: TextAlign.center,
+                    style: context.text.titleSmall,
+                  ),
+                ],
+                if (order.status != OrderStatus.cancelled) ...[
+                  SizedBox(height: AppSpacing.xl.h),
+                  StatusSteps(
+                    isOnInverse: true,
+                    currentIndex: order.status.stepIndex,
+                    labels: [
+                      l10n.orderStatusReceived,
+                      l10n.orderStatusMaking,
+                      l10n.orderStepReady,
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.lg.h),
+                  ShelfCard(
+                    shelfCode: order.shelfCode,
+                    nameOnCup: order.customerName,
+                  ),
+                ],
               ],
             ),
           ),

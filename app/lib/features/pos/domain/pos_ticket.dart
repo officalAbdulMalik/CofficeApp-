@@ -1,9 +1,6 @@
 import '../../cart/domain/cart.dart';
 import '../../rewards/data/loyalty_lookup_repository.dart';
 
-/// How the counter customer pays (section 9).
-enum PosPayment { card, cash, qr }
-
 /// The counter order being built on the tablet.
 final class PosTicket {
   const PosTicket({
@@ -11,6 +8,8 @@ final class PosTicket {
     this.tipPercent = 0,
     this.member,
     this.isLookupMissed = false,
+    this.customerName = '',
+    this.tableLabel = '',
   });
 
   final Cart cart;
@@ -24,6 +23,12 @@ final class PosTicket {
   /// The last lookup found nobody; shown under the phone field.
   final bool isLookupMissed;
 
+  /// Name for the cup; empty uses the member's name or "Walk-in".
+  final String customerName;
+
+  /// Empty means takeaway.
+  final String tableLabel;
+
   static const tipOptions = [0, 5, 10, 15];
 
   int get tipMinor => (cart.subtotalMinor * tipPercent + 50) ~/ 100;
@@ -36,10 +41,14 @@ final class PosTicket {
     LoyaltyMember? member,
     bool clearMember = false,
     bool? isLookupMissed,
+    String? customerName,
+    String? tableLabel,
   }) => PosTicket(
     cart: cart ?? this.cart,
     tipPercent: tipPercent ?? this.tipPercent,
     member: clearMember ? null : member ?? this.member,
     isLookupMissed: isLookupMissed ?? this.isLookupMissed,
+    customerName: customerName ?? this.customerName,
+    tableLabel: tableLabel ?? this.tableLabel,
   );
 }

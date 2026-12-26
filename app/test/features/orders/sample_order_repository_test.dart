@@ -1,4 +1,3 @@
-import 'package:brewline_app/features/orders/data/sample_order_repository.dart';
 import 'package:brewline_app/features/orders/domain/order.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -6,6 +5,7 @@ import '../../helpers/app_fakes.dart';
 
 void main() {
   const draft = OrderDraft(
+    branchId: 1,
     customerName: 'Sara',
     customerId: 1,
     channel: OrderChannel.app,
@@ -41,31 +41,12 @@ void main() {
     final repo = SampleOrderRepository(clock: () => testNow, seed: const []);
     addTearDown(repo.dispose);
     final order = await repo.placeOrder(draft, idempotencyKey: 'k');
-    await repo.delayPickup(order.id, const Duration(minutes: 10));
+    await repo.delayPickup(order.id);
     final orders = await repo.watchOrders().first;
     expect(
       orders.single.pickupAt,
       order.pickupAt.add(const Duration(minutes: 10)),
     );
-  });
-
-  test('the simulated barista moves app orders to ready', () async {
-    final repo = SampleOrderRepository(
-      clock: () => testNow,
-      seed: const [],
-      simulateBarista: true,
-      makingAfter: const Duration(milliseconds: 5),
-      readyAfter: const Duration(milliseconds: 10),
-    );
-    addTearDown(repo.dispose);
-    final order = await repo.placeOrder(draft, idempotencyKey: 'k');
-    final statuses = <OrderStatus>[];
-    final sub = repo.watchOrders().listen((o) => statuses.add(o.single.status));
-    addTearDown(sub.cancel);
-    await Future<void>.delayed(const Duration(milliseconds: 50));
-    expect(statuses.last, OrderStatus.ready);
-    expect(statuses, contains(OrderStatus.making));
-    expect(order.status, OrderStatus.received);
   });
 
   test('seeded data has an active order for Sara', () async {

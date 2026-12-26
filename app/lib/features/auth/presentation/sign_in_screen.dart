@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/network/api_config.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/app_back_button.dart';
 import '../../../core/widgets/content_column.dart';
+import '../../../core/widgets/open_link.dart';
 import '../../../core/widgets/pinned_action_bar.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../domain/sign_in_state.dart';
@@ -29,6 +31,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _phone = TextEditingController();
   final _code = TextEditingController();
   final _name = TextEditingController();
+  final _invite = TextEditingController();
   DateTime? _birthday;
 
   @override
@@ -43,7 +46,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   void dispose() {
-    for (final c in [_phone, _code, _name]) {
+    for (final c in [_phone, _code, _name, _invite]) {
       c.dispose();
     }
     super.dispose();
@@ -54,23 +57,36 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   void _onBack(SignInState state) {
     if (state is SignInPhone) {
-      Navigator.maybePop(context);
-      return;
+      if (context.canPop()) return context.pop();
+      // Opened from a tab, so there is nothing to pop: go back there.
+      final from = GoRouterState.of(context).uri.queryParameters['from'];
+      final isOpenToGuests =
+          from != null && AppRoutes.match(from)?.access == RouteAccess.customer;
+      return context.go(isOpenToGuests ? from : AppRoutes.home.path);
     }
     _code.clear();
     _controller.restart();
   }
 
-  (Widget, String, VoidCallback?, bool) _profileStep(bool isSaving) => (
+  (Widget, String, VoidCallback?, bool) _profileStep(
+    bool isSaving, [
+    Object? error,
+  ]) => (
     ProfileStep(
       nameController: _name,
+      inviteController: _invite,
+      error: error,
       birthday: _birthday,
       onBirthdayChanged: (d) => setState(() => _birthday = d),
     ),
     context.l10n.signInStartOrdering,
     _name.text.trim().isEmpty
         ? null
-        : () => _controller.saveProfile(name: _name.text, birthday: _birthday),
+        : () => _controller.saveProfile(
+            name: _name.text,
+            birthday: _birthday,
+            inviteCode: _invite.text,
+          ),
     isSaving,
   );
 
@@ -78,7 +94,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Widget build(BuildContext context) {
     final state = ref.watch(signInControllerProvider);
     ref.listen(signInControllerProvider, (previous, next) {
-      if (next is SignInCode && next.hasError) _code.clear();
+      if (next is SignInCode && next.error != null) _code.clear();
     });
     final l10n = context.l10n;
 
@@ -88,8 +104,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       VoidCallback? action,
       bool busy,
     ) = switch (state) {
-      SignInPhone(:final isSending, :final hasError) => (
-        PhoneStep(controller: _phone, hasError: hasError),
+      SignInPhone(:final isSending, :final error) => (
+        PhoneStep(controller: _phone, error: error),
         l10n.signInSendCode,
         SignInController.isValidPhone(_phone.text)
             ? () => _controller.sendCode(_phone.text)
@@ -109,7 +125,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
             : null,
         state.isVerifying,
       ),
-      SignInProfile(:final isSaving) => _profileStep(isSaving),
+      SignInProfile(:final isSaving, :final error) => _profileStep(
+        isSaving,
+        error,
+      ),
       SignInDone() => _profileStep(true),
     };
 
@@ -165,10 +184,13 @@ class _GuestFooter extends StatelessWidget {
           onPressed: () => context.goNamed(AppRoutes.home.name),
           child: Text(l10n.signInBrowseAsGuest),
         ),
-        Text(
-          l10n.signInLegal,
-          textAlign: TextAlign.center,
-          style: context.text.bodySmall,
+        TextButton(
+          onPressed: () => openLink(context, ApiConfig.siteUri('/privacy')),
+          child: Text(
+            l10n.signInLegal,
+            textAlign: TextAlign.center,
+            style: context.text.bodySmall,
+          ),
         ),
       ],
     );

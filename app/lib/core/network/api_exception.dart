@@ -27,6 +27,8 @@ sealed class ApiException implements Exception {
     if (response == null) return const NetworkException();
     final envelope = _ErrorEnvelope.from(response.data);
     final status = response.statusCode ?? 0;
+    final rule = ApiRule.fromCode(envelope.code);
+    if (rule != null) return RuleException(rule);
 
     return switch (envelope.code) {
       ApiErrorCode.slotFull => const SlotFullException(),
@@ -60,6 +62,39 @@ abstract final class ApiErrorCode {
   static const forbidden = 'FORBIDDEN';
   static const notFound = 'NOT_FOUND';
   static const rateLimited = 'RATE_LIMITED';
+}
+
+/// Café rules that can refuse a request. Each has its own message, because
+/// the person can do something about it.
+enum ApiRule {
+  branchClosed('BRANCH_CLOSED'),
+  orderingPaused('ORDERING_PAUSED'),
+  tooManyOpenOrders('TOO_MANY_OPEN_ORDERS'),
+  rewardUnavailable('REWARD_UNAVAILABLE'),
+  paymentRequired('PAYMENT_REQUIRED'),
+  managerPinRequired('MANAGER_PIN_REQUIRED'),
+  alreadyClocked('ALREADY_CLOCKED'),
+  openOrder('OPEN_ORDER'),
+  badStatus('BAD_STATUS'),
+  tooLate('TOO_LATE');
+
+  const ApiRule(this.code);
+
+  final String code;
+
+  static ApiRule? fromCode(String? code) {
+    for (final rule in values) {
+      if (rule.code == code) return rule;
+    }
+    return null;
+  }
+}
+
+/// The request was understood but a café rule refused it.
+final class RuleException extends ApiException {
+  RuleException(this.rule) : super(code: rule.code);
+
+  final ApiRule rule;
 }
 
 /// No connection, DNS failure or timeout. Safe to retry.

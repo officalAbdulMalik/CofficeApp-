@@ -1,7 +1,6 @@
-import '../domain/menu_item.dart';
+import 'package:brewline_app/features/menu/domain/menu_item.dart';
 
-/// Seed menu matching the design (Ember Coffee Co.). Replaced by `GET /menu`
-/// when the API lands; names and descriptions are API data, not UI strings.
+/// Menu matching the design (Ember Coffee Co.), for tests.
 abstract final class SampleMenu {
   static const _size = OptionGroup(
     id: 'size',

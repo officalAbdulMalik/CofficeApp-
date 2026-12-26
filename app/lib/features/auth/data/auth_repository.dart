@@ -1,7 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/auth/app_role.dart';
 import '../../../core/auth/session.dart';
+import '../../../core/network/api_client.dart';
+import 'api_auth_repository.dart';
 
 /// Wrong or expired one-time code.
 final class InvalidCodeException implements Exception {
@@ -12,55 +13,20 @@ final class InvalidCodeException implements Exception {
 typedef VerifiedUser = ({Session session, String token, bool isNewUser});
 
 abstract interface class AuthRepository {
-  /// Sends a 4-digit code (`POST /auth/otp/request`).
+  /// Sends a 4-digit code (`POST /auth/otp/request`). Staff use their PIN
+  /// instead, so nothing is texted to them.
   Future<void> requestCode(String phone);
 
-  /// Throws [InvalidCodeException] for a wrong code.
+  /// Throws [InvalidCodeException] for a wrong code or PIN.
   Future<VerifiedUser> verifyCode(String phone, String code);
-}
 
-/// Dev sign-in, matching ADR-011's `LogOtpSender`: the code is always 1234.
-/// The staff demo number opens the bar tablet.
-final class SampleAuthRepository implements AuthRepository {
-  const SampleAuthRepository();
+  /// The signed-in user as the server knows them now.
+  Future<Session> fetchSession();
 
-  static const devCode = '1234';
-
-  /// Sara, the seeded customer; skips the name step.
-  static const customerPhone = '3001234567';
-
-  /// Nida, a barista; lands on the staff queue.
-  static const staffPhone = '3000000000';
-
-  @override
-  Future<void> requestCode(String phone) async {}
-
-  @override
-  Future<VerifiedUser> verifyCode(String phone, String code) async {
-    if (code != devCode) throw const InvalidCodeException();
-    if (phone == staffPhone) {
-      return (
-        session: const Session(
-          userId: 2,
-          displayName: 'Nida',
-          role: AppRole.staff,
-        ),
-        token: 'dev-staff',
-        isNewUser: false,
-      );
-    }
-    return (
-      session: const Session(
-        userId: 1,
-        displayName: 'Sara',
-        role: AppRole.customer,
-      ),
-      token: 'dev-customer',
-      isNewUser: phone != customerPhone,
-    );
-  }
+  /// Ends this device's session on the server.
+  Future<void> signOut();
 }
 
 final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) => const SampleAuthRepository(),
+  (ref) => ApiAuthRepository(ref.watch(apiClientProvider)),
 );

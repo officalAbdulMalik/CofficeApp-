@@ -736,12 +736,6 @@ abstract class AppLocalizations {
   /// **'Page {page} of {count}'**
   String onboardingPageOf(int page, int count);
 
-  /// No description provided for @commonComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Coming soon'**
-  String get commonComingSoon;
-
   /// No description provided for @cartTitle.
   ///
   /// In en, this message translates to:
@@ -753,12 +747,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get cartRemove;
-
-  /// No description provided for @cartQty.
-  ///
-  /// In en, this message translates to:
-  /// **'×{count}'**
-  String cartQty(int count);
 
   /// No description provided for @cartPickupAtBranch.
   ///
@@ -825,18 +813,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'App ordering is paused for a moment. Order at the counter, or try again soon.'**
   String get cartPausedMessage;
-
-  /// No description provided for @cartPayWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay with'**
-  String get cartPayWith;
-
-  /// No description provided for @cartPayAtCheckout.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to choose a card'**
-  String get cartPayAtCheckout;
 
   /// No description provided for @cartSubtotal.
   ///
@@ -1147,7 +1123,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderReceivedBody.
   ///
   /// In en, this message translates to:
-  /// **'The bar will start it in a moment. We will notify you when it is on the shelf.'**
+  /// **'The bar will start it in a moment. This page tells you when it is on the shelf.'**
   String get orderReceivedBody;
 
   /// No description provided for @orderMakingTitle.
@@ -1159,7 +1135,7 @@ abstract class AppLocalizations {
   /// No description provided for @orderMakingBody.
   ///
   /// In en, this message translates to:
-  /// **'We will notify you when it is on the shelf. Skip the queue and go straight to pickup.'**
+  /// **'This page tells you when it is on the shelf. Skip the queue and go straight to pickup.'**
   String get orderMakingBody;
 
   /// No description provided for @orderReadyTitle.
@@ -1233,12 +1209,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We told the bar. Pickup moved to {time}.'**
   String orderLateConfirmed(String time);
-
-  /// No description provided for @orderTaxIncluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Tax included'**
-  String get orderTaxIncluded;
 
   /// No description provided for @orderBranch.
   ///
@@ -1327,14 +1297,8 @@ abstract class AppLocalizations {
   /// No description provided for @accountPaymentMethods.
   ///
   /// In en, this message translates to:
-  /// **'Payment methods'**
+  /// **'How you pay'**
   String get accountPaymentMethods;
-
-  /// No description provided for @accountNoCard.
-  ///
-  /// In en, this message translates to:
-  /// **'No card saved'**
-  String get accountNoCard;
 
   /// No description provided for @accountFavouriteBranch.
   ///
@@ -1411,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteLoseCards.
   ///
   /// In en, this message translates to:
-  /// **'Saved cards and profile details'**
+  /// **'Your name, phone number and birthday'**
   String get deleteLoseCards;
 
   /// No description provided for @deletePurgeNote.
@@ -1576,12 +1540,6 @@ abstract class AppLocalizations {
   /// **'One drink every day for one monthly price. Cancel any time.'**
   String get rewardsCoffeePassBody;
 
-  /// No description provided for @rewardsSeeCoffeePass.
-  ///
-  /// In en, this message translates to:
-  /// **'See the Coffee Pass'**
-  String get rewardsSeeCoffeePass;
-
   /// No description provided for @rewardsHowItWorks.
   ///
   /// In en, this message translates to:
@@ -1597,7 +1555,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewardsHowInvite.
   ///
   /// In en, this message translates to:
-  /// **'Invite a friend: you both get 2 stamps'**
+  /// **'Invite a friend: you both get 2 stamps after their first paid order'**
   String get rewardsHowInvite;
 
   /// No description provided for @posTitle.
@@ -1929,6 +1887,786 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bar queue'**
   String get staffOpenQueue;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get commonDone;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get commonSaved;
+
+  /// No description provided for @commonLinkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open that page.'**
+  String get commonLinkFailed;
+
+  /// No description provided for @errorBranchClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This branch is closed right now. Pick another branch or come back when it opens.'**
+  String get errorBranchClosed;
+
+  /// No description provided for @errorTooManyOpenOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick up your open orders before placing another one.'**
+  String get errorTooManyOpenOrders;
+
+  /// No description provided for @errorRewardUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'That reward was already used or has expired.'**
+  String get errorRewardUnavailable;
+
+  /// No description provided for @errorPaymentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Take payment before handing this over.'**
+  String get errorPaymentRequired;
+
+  /// No description provided for @errorManagerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t a manager\'s PIN.'**
+  String get errorManagerPin;
+
+  /// No description provided for @errorAlreadyClocked.
+  ///
+  /// In en, this message translates to:
+  /// **'That person is already clocked in or out.'**
+  String get errorAlreadyClocked;
+
+  /// No description provided for @errorOpenOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'You have an order on the way. Pick it up first, then delete your account.'**
+  String get errorOpenOrder;
+
+  /// No description provided for @errorBadStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'This order already moved on. Check its status.'**
+  String get errorBadStatus;
+
+  /// No description provided for @errorTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'We can hold an order for up to 30 minutes.'**
+  String get errorTooLate;
+
+  /// No description provided for @signInStaffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Team members: enter your 4-digit PIN instead.'**
+  String get signInStaffHint;
+
+  /// No description provided for @signInInviteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code'**
+  String get signInInviteLabel;
+
+  /// No description provided for @signInInviteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · from a friend, you both get 2 stamps'**
+  String get signInInviteHint;
+
+  /// No description provided for @signInInvitePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'ABC123'**
+  String get signInInvitePlaceholder;
+
+  /// No description provided for @signInInviteError.
+  ///
+  /// In en, this message translates to:
+  /// **'That invite code isn\'t right.'**
+  String get signInInviteError;
+
+  /// No description provided for @signInNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get signInNameError;
+
+  /// No description provided for @signInRateLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many tries. Wait a while, then ask for a new code.'**
+  String get signInRateLimited;
+
+  /// No description provided for @homeBranchClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed right now'**
+  String get homeBranchClosed;
+
+  /// No description provided for @homeInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get homeInbox;
+
+  /// No description provided for @homeInboxUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Messages, 1 new} other{Messages, {count} new}}'**
+  String homeInboxUnread(int count);
+
+  /// No description provided for @inboxTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get inboxTitle;
+
+  /// No description provided for @inboxEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get inboxEmptyTitle;
+
+  /// No description provided for @inboxEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We tell you here when your order is ready or a reward is waiting.'**
+  String get inboxEmptyMessage;
+
+  /// No description provided for @cartPayAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay when you pick up'**
+  String get cartPayAtPickup;
+
+  /// No description provided for @cartPayAtPickupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash, card or QR at the counter'**
+  String get cartPayAtPickupHint;
+
+  /// No description provided for @cartPlaceOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Place order · {amount}'**
+  String cartPlaceOrder(String amount);
+
+  /// No description provided for @cartUseReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Use your free drink'**
+  String get cartUseReward;
+
+  /// No description provided for @cartRewardDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Free drink'**
+  String get cartRewardDiscount;
+
+  /// No description provided for @cartSoldOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold out. Remove it to continue.'**
+  String get cartSoldOut;
+
+  /// No description provided for @cartQtyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{item}, quantity {count}'**
+  String cartQtyOf(String item, int count);
+
+  /// No description provided for @orderDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Free drink'**
+  String get orderDiscount;
+
+  /// No description provided for @orderTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Tip'**
+  String get orderTip;
+
+  /// No description provided for @orderTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax'**
+  String get orderTax;
+
+  /// No description provided for @orderPayAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay at the counter'**
+  String get orderPayAtCounter;
+
+  /// No description provided for @orderToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to pay at the counter'**
+  String orderToPay(String amount);
+
+  /// No description provided for @orderPaidCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash'**
+  String get orderPaidCash;
+
+  /// No description provided for @orderPaidCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get orderPaidCard;
+
+  /// No description provided for @orderPaidQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR pay'**
+  String get orderPaidQr;
+
+  /// No description provided for @orderPaidReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Free drink'**
+  String get orderPaidReward;
+
+  /// No description provided for @orderRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get orderRefunded;
+
+  /// No description provided for @orderNotCharged.
+  ///
+  /// In en, this message translates to:
+  /// **'Not charged'**
+  String get orderNotCharged;
+
+  /// No description provided for @orderCancelledRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'This order was cancelled and your payment was refunded.'**
+  String get orderCancelledRefunded;
+
+  /// No description provided for @orderCancelledReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String orderCancelledReason(String reason);
+
+  /// No description provided for @orderReadyBodyNoShelf.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for it at the bar. Skip the queue and grab it.'**
+  String get orderReadyBodyNoShelf;
+
+  /// No description provided for @ordersLoadOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show older orders'**
+  String get ordersLoadOlder;
+
+  /// No description provided for @orderStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get orderStatusReady;
+
+  /// No description provided for @accountPayAtPickup.
+  ///
+  /// In en, this message translates to:
+  /// **'At the counter, when you pick up'**
+  String get accountPayAtPickup;
+
+  /// No description provided for @editProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get editProfileTitle;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & support'**
+  String get helpTitle;
+
+  /// No description provided for @helpCall.
+  ///
+  /// In en, this message translates to:
+  /// **'Call {branch}'**
+  String helpCall(String branch);
+
+  /// No description provided for @helpDirections.
+  ///
+  /// In en, this message translates to:
+  /// **'Directions to {branch}'**
+  String helpDirections(String branch);
+
+  /// No description provided for @helpMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Send us a message'**
+  String get helpMessageLabel;
+
+  /// No description provided for @helpMessageAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'About order {code}'**
+  String helpMessageAbout(String code);
+
+  /// No description provided for @helpMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what happened'**
+  String get helpMessageHint;
+
+  /// No description provided for @helpSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send message'**
+  String get helpSend;
+
+  /// No description provided for @helpSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks. The café has your message.'**
+  String get helpSent;
+
+  /// No description provided for @rewardsInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your invite code'**
+  String get rewardsInviteTitle;
+
+  /// No description provided for @rewardsInviteCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy invite code'**
+  String get rewardsInviteCopy;
+
+  /// No description provided for @rewardsInviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite code copied'**
+  String get rewardsInviteCopied;
+
+  /// No description provided for @rewardsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No rewards yet. Keep collecting stamps.'**
+  String get rewardsEmpty;
+
+  /// No description provided for @menuEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu is being updated'**
+  String get menuEmptyTitle;
+
+  /// No description provided for @menuEmptyMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back in a little while.'**
+  String get menuEmptyMessage;
+
+  /// No description provided for @posEditLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {item}'**
+  String posEditLine(String item);
+
+  /// No description provided for @posRemoveLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from order'**
+  String get posRemoveLine;
+
+  /// No description provided for @posLineSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Update order'**
+  String get posLineSave;
+
+  /// No description provided for @posDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · {place}'**
+  String posDetails(String name, String place);
+
+  /// No description provided for @posTakeaway.
+  ///
+  /// In en, this message translates to:
+  /// **'Takeaway'**
+  String get posTakeaway;
+
+  /// No description provided for @posDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and table'**
+  String get posDetailsTitle;
+
+  /// No description provided for @posNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name on cup'**
+  String get posNameLabel;
+
+  /// No description provided for @posTableLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Table'**
+  String get posTableLabel;
+
+  /// No description provided for @posTableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for takeaway'**
+  String get posTableHint;
+
+  /// No description provided for @posUseReward.
+  ///
+  /// In en, this message translates to:
+  /// **'Use free drink'**
+  String get posUseReward;
+
+  /// No description provided for @posClearOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear order'**
+  String get posClearOrder;
+
+  /// No description provided for @posFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. {reason} Tap pay again; it will never be sent twice.'**
+  String posFailed(String reason);
+
+  /// No description provided for @queueOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · showing the last tickets we got'**
+  String get queueOffline;
+
+  /// No description provided for @queueTakePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Take {amount}'**
+  String queueTakePayment(String amount);
+
+  /// No description provided for @queueTakePaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {code} is not paid yet. How did they pay?'**
+  String queueTakePaymentBody(String code);
+
+  /// No description provided for @queueToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'To pay {amount}'**
+  String queueToPay(String amount);
+
+  /// No description provided for @queuePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get queuePaid;
+
+  /// No description provided for @queueLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Running {minutes} min late'**
+  String queueLate(int minutes);
+
+  /// No description provided for @queueCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get queueCancel;
+
+  /// No description provided for @queueCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order {code}?'**
+  String queueCancelTitle(String code);
+
+  /// No description provided for @queueCancelReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get queueCancelReason;
+
+  /// No description provided for @queueCancelReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to the customer'**
+  String get queueCancelReasonHint;
+
+  /// No description provided for @queueManagerPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager PIN'**
+  String get queueManagerPin;
+
+  /// No description provided for @queueManagerPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Needed to refund a paid order'**
+  String get queueManagerPinHint;
+
+  /// No description provided for @queueCancelConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel order'**
+  String get queueCancelConfirm;
+
+  /// No description provided for @queueCancelKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep order'**
+  String get queueCancelKeep;
+
+  /// No description provided for @queueCancelRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'They paid {amount}. Give it back before you confirm.'**
+  String queueCancelRefund(String amount);
+
+  /// No description provided for @queueSwitchBranch.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch branch'**
+  String get queueSwitchBranch;
+
+  /// No description provided for @queueColumnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here'**
+  String get queueColumnEmpty;
+
+  /// No description provided for @queueLogOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of this tablet?'**
+  String get queueLogOutTitle;
+
+  /// No description provided for @queueLogOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You need your phone number and PIN to sign in again.'**
+  String get queueLogOutMessage;
+
+  /// No description provided for @queueTicketTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Order {code}'**
+  String queueTicketTime(String code);
+
+  /// No description provided for @clockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock in or out'**
+  String get clockTitle;
+
+  /// No description provided for @clockOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock in or out'**
+  String get clockOpen;
+
+  /// No description provided for @clockPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN'**
+  String get clockPin;
+
+  /// No description provided for @clockPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'4 digits'**
+  String get clockPinHint;
+
+  /// No description provided for @clockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock in'**
+  String get clockIn;
+
+  /// No description provided for @clockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock out'**
+  String get clockOut;
+
+  /// No description provided for @clockPinError.
+  ///
+  /// In en, this message translates to:
+  /// **'No one here has that PIN.'**
+  String get clockPinError;
+
+  /// No description provided for @clockedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} clocked in at {time}'**
+  String clockedIn(String name, String time);
+
+  /// No description provided for @clockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} clocked out at {time}'**
+  String clockedOut(String name, String time);
+
+  /// No description provided for @shiftsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next shifts'**
+  String get shiftsTitle;
+
+  /// No description provided for @shiftsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No shifts published yet.'**
+  String get shiftsEmpty;
+
+  /// No description provided for @shiftTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{day} · {starts} to {ends}'**
+  String shiftTime(String day, String starts, String ends);
+
+  /// No description provided for @dayTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Day close'**
+  String get dayTitle;
+
+  /// No description provided for @dayOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get dayOrders;
+
+  /// No description provided for @daySales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get daySales;
+
+  /// No description provided for @dayTips.
+  ///
+  /// In en, this message translates to:
+  /// **'Tips'**
+  String get dayTips;
+
+  /// No description provided for @dayRefunds.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunds'**
+  String get dayRefunds;
+
+  /// No description provided for @dayCash.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash in the drawer'**
+  String get dayCash;
+
+  /// No description provided for @dayCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get dayCard;
+
+  /// No description provided for @dayQr.
+  ///
+  /// In en, this message translates to:
+  /// **'QR pay'**
+  String get dayQr;
+
+  /// No description provided for @dayOpenOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Finish or cancel 1 open order first.} other{Finish or cancel {count} open orders first.}}'**
+  String dayOpenOrders(int count);
+
+  /// No description provided for @dayCounted.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash counted'**
+  String get dayCounted;
+
+  /// No description provided for @dayCountedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the drawer, without the float'**
+  String get dayCountedHint;
+
+  /// No description provided for @dayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get dayNote;
+
+  /// No description provided for @dayNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional · why the count differs'**
+  String get dayNoteHint;
+
+  /// No description provided for @dayDifferenceNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The drawer matches.'**
+  String get dayDifferenceNone;
+
+  /// No description provided for @dayDifferenceOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than expected'**
+  String dayDifferenceOver(String amount);
+
+  /// No description provided for @dayDifferenceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} less than expected'**
+  String dayDifferenceShort(String amount);
+
+  /// No description provided for @dayClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the day'**
+  String get dayClose;
+
+  /// No description provided for @dayConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the day?'**
+  String get dayConfirmTitle;
+
+  /// No description provided for @dayConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Today’s totals are saved for the owner and can’t be changed afterwards.'**
+  String get dayConfirmMessage;
+
+  /// No description provided for @dayClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Today is closed. Counted cash: {amount}.'**
+  String dayClosed(String amount);
+
+  /// No description provided for @dayAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount.'**
+  String get dayAmountError;
 }
 
 class _AppLocalizationsDelegate

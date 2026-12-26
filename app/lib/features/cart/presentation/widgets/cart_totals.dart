@@ -22,7 +22,13 @@ class CartTotals extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TotalRow(label: l10n.cartSubtotal, value: money(cart.subtotalMinor)),
-        TotalRow(label: l10n.cartTax, value: money(cart.taxMinor)),
+        if (cart.discountMinor > 0)
+          TotalRow(
+            label: l10n.cartRewardDiscount,
+            value: money(-cart.discountMinor),
+          ),
+        if (cart.taxRateBp > 0)
+          TotalRow(label: l10n.cartTax, value: money(cart.taxMinor)),
         TotalRow(
           label: l10n.cartTotal,
           value: money(cart.totalMinor),

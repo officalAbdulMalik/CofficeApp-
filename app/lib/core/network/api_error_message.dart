@@ -13,6 +13,22 @@ extension ApiErrorMessage on ApiException {
     SlotFullException() => l10n.errorSlotFull,
     SoldOutException() => l10n.errorSoldOut,
     RateLimitedException() => l10n.errorRateLimited,
+    RuleException(:final rule) => switch (rule) {
+      ApiRule.branchClosed => l10n.errorBranchClosed,
+      ApiRule.orderingPaused => l10n.cartPausedMessage,
+      ApiRule.tooManyOpenOrders => l10n.errorTooManyOpenOrders,
+      ApiRule.rewardUnavailable => l10n.errorRewardUnavailable,
+      ApiRule.paymentRequired => l10n.errorPaymentRequired,
+      ApiRule.managerPinRequired => l10n.errorManagerPin,
+      ApiRule.alreadyClocked => l10n.errorAlreadyClocked,
+      ApiRule.openOrder => l10n.errorOpenOrder,
+      ApiRule.badStatus => l10n.errorBadStatus,
+      ApiRule.tooLate => l10n.errorTooLate,
+    },
     ServerException() => l10n.errorServer,
   };
 }
+
+/// Copy for anything a repository call can throw.
+String errorMessage(Object error, AppLocalizations l10n) =>
+    error is ApiException ? error.message(l10n) : l10n.errorGenericMessage;

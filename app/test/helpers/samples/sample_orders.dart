@@ -1,7 +1,7 @@
-import '../domain/order.dart';
+import 'package:brewline_app/features/orders/domain/order.dart';
 
 /// Seed orders matching the design: Sara's history and a busy bar queue.
-/// Times are relative to [now] so the prototype always looks current.
+/// Times are relative to [now].
 abstract final class SampleOrders {
   static const saraId = 1;
 
@@ -34,8 +34,11 @@ abstract final class SampleOrders {
       pickupAt: at.add(const Duration(minutes: 6)),
       lines: lines,
       taxMinor: tax,
-      paymentLabel: isFree ? null : 'Visa ···· 4417',
-      isFreeReward: isFree,
+      paymentMethod: isFree ? PaymentMethod.reward : PaymentMethod.card,
+      hasUsedReward: isFree,
+      discountMinor: isFree
+          ? lines.fold(0, (sum, l) => sum + l.totalMinor) + tax
+          : 0,
     );
 
     const oatFlatWhite = OrderLine(
@@ -71,7 +74,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 0,
-        paymentLabel: 'Visa ···· 0021',
+        paymentStatus: PaymentStatus.pending,
       ),
       Order(
         id: 91,
@@ -92,7 +95,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 0,
-        paymentLabel: 'Cash',
+        paymentMethod: PaymentMethod.cash,
       ),
       Order(
         id: 214,
@@ -121,7 +124,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 74,
-        paymentLabel: 'Visa ···· 4417',
+        paymentStatus: PaymentStatus.pending,
       ),
       Order(
         id: 31,
@@ -150,7 +153,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 0,
-        paymentLabel: 'Card',
+        paymentMethod: PaymentMethod.card,
       ),
       Order(
         id: 212,
@@ -172,7 +175,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 0,
-        paymentLabel: 'Visa ···· 7781',
+        paymentStatus: PaymentStatus.pending,
       ),
       Order(
         id: 213,
@@ -200,7 +203,7 @@ abstract final class SampleOrders {
           ),
         ],
         taxMinor: 0,
-        paymentLabel: 'Visa ···· 1190',
+        paymentStatus: PaymentStatus.pending,
       ),
       // Sara's history.
       past(

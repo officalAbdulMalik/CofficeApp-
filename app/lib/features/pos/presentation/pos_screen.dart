@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/brand/brand_config.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_palettes.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/context_ext.dart';
+import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../menu/presentation/menu_providers.dart';
 import 'widgets/pos_item_grid.dart';
@@ -38,6 +42,13 @@ class _PosScreenState extends ConsumerState<PosScreen> {
         builder: (context) => Scaffold(
           body: SafeArea(
             child: switch (menu) {
+              AsyncData(:final value) when value.categories.isEmpty =>
+                EmptyState(
+                  icon: Icons.coffee_outlined,
+                  title: context.l10n.menuEmptyTitle,
+                  actionLabel: context.l10n.staffOpenQueue,
+                  onAction: () => context.goNamed(AppRoutes.staffQueue.name),
+                ),
               AsyncData(:final value) => Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -45,7 +56,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                     width: AppSizes.posRail.w,
                     child: PosRail(
                       categories: value.categories,
-                      selectedId: _categoryId ?? value.categories.first.id,
+                      selectedId: value.categoryOrFirst(_categoryId),
                       onSelected: (id) => setState(() {
                         _categoryId = id;
                         _query = '';
@@ -55,7 +66,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   Expanded(
                     child: PosItemGrid(
                       menu: value,
-                      categoryId: _categoryId ?? value.categories.first.id,
+                      categoryId: value.categoryOrFirst(_categoryId),
                       query: _query,
                       onQuery: (q) => setState(() => _query = q),
                     ),
@@ -66,9 +77,7 @@ class _PosScreenState extends ConsumerState<PosScreen> {
                   ),
                 ],
               ),
-              AsyncError() => ErrorState(
-                onRetry: () => ref.invalidate(menuProvider),
-              ),
+              AsyncError() => ErrorState(onRetry: () => reloadMenu(ref)),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),

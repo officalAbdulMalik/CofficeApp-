@@ -3,9 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_radius.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/context_ext.dart';
+import '../../../../core/widgets/messages.dart';
 import '../pos_controller.dart';
 
 /// Find a loyalty member by phone, or show the attached one.
@@ -23,6 +25,14 @@ class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
   void dispose() {
     _phone.dispose();
     super.dispose();
+  }
+
+  Future<void> _lookUp(String phone) async {
+    try {
+      await ref.read(posControllerProvider.notifier).lookUp(phone);
+    } on ApiException catch (error) {
+      if (mounted) showError(context, error);
+    }
   }
 
   @override
@@ -65,6 +75,16 @@ class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
                 ],
               ),
             ),
+            if (member.rewards.isNotEmpty)
+              Flexible(
+                child: FilterChip(
+                  label: Text(l10n.posUseReward),
+                  selected: ticket.cart.hasReward,
+                  onSelected: ticket.cart.hasDrink
+                      ? (isOn) => controller.setReward(isUsed: isOn)
+                      : null,
+                ),
+              ),
             IconButton(
               tooltip: l10n.posRemoveMember,
               onPressed: () {
@@ -82,13 +102,13 @@ class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
       keyboardType: TextInputType.phone,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       textInputAction: TextInputAction.search,
-      onSubmitted: controller.lookUp,
+      onSubmitted: _lookUp,
       decoration: InputDecoration(
         hintText: l10n.posLoyaltyHint,
         errorText: ticket.isLookupMissed ? l10n.posLoyaltyMissed : null,
         suffixIcon: IconButton(
           tooltip: l10n.posLoyaltyFind,
-          onPressed: () => controller.lookUp(_phone.text),
+          onPressed: () => _lookUp(_phone.text),
           icon: const Icon(Icons.person_search_outlined),
         ),
       ),

@@ -20,6 +20,19 @@ enum OrderStatus {
 /// Where an order came from; every channel lands in the same queue.
 enum OrderChannel { app, web, counter, table }
 
+/// How an order was paid (section 9). `reward` means a free drink covered it.
+enum PaymentMethod { cash, card, qr, reward }
+
+enum PaymentStatus {
+  /// Pay at the counter on pickup.
+  pending,
+  paid,
+  refunded,
+
+  /// Cancelled before anything was paid.
+  voided,
+}
+
 final class OrderLine {
   const OrderLine({
     required this.name,
@@ -27,6 +40,7 @@ final class OrderLine {
     required this.unitPriceMinor,
     this.qty = 1,
     this.choiceNames = const [],
+    this.choiceIds = const [],
     this.isDrink = true,
   });
 
@@ -38,6 +52,9 @@ final class OrderLine {
   /// Size first, then milk and extras, in the fixed build order the bar
   /// reads (section 9).
   final List<String> choiceNames;
+
+  /// Ids matching [choiceNames]; the server prices the drink from these.
+  final List<String> choiceIds;
   final int qty;
   final int unitPriceMinor;
   final bool isDrink;
@@ -61,10 +78,16 @@ final class Order {
     this.tableLabel,
     this.shelfCode,
     this.statusChangedAt,
-    this.paymentLabel,
-    this.isFreeReward = false,
+    this.paymentMethod,
+    this.paymentStatus = PaymentStatus.paid,
+    this.hasUsedReward = false,
+    this.discountMinor = 0,
     this.tipMinor = 0,
-  });
+    this.lateMinutes = 0,
+    this.cancelReason,
+    this.receiptUrl,
+    int? stampsEarned,
+  }) : _stampsEarned = stampsEarned;
 
   final int id;
 
@@ -93,22 +116,45 @@ final class Order {
   /// When the current status began; drives the bar's waiting timers.
   final DateTime? statusChangedAt;
 
-  /// "Visa ···· 4417", "Cash".
-  final String? paymentLabel;
+  /// Null until the customer pays.
+  final PaymentMethod? paymentMethod;
+  final PaymentStatus paymentStatus;
 
-  /// Paid with a free-drink reward.
-  final bool isFreeReward;
+  /// A free-drink reward was used on this order.
+  final bool hasUsedReward;
+
+  /// What the reward took off.
+  final int discountMinor;
 
   /// Counter tip for the team (section 9).
   final int tipMinor;
 
+  /// How long the customer asked the bar to hold it.
+  final int lateMinutes;
+  final String? cancelReason;
+
+  /// Printable receipt on the café website.
+  final String? receiptUrl;
+  final int? _stampsEarned;
+
   int get subtotalMinor => lines.fold(0, (sum, l) => sum + l.totalMinor);
 
-  int get totalMinor => isFreeReward ? 0 : subtotalMinor + taxMinor + tipMinor;
+  int get totalMinor => subtotalMinor - discountMinor + taxMinor + tipMinor;
 
-  int get stampsEarned => status == OrderStatus.pickedUp && !isFreeReward
-      ? lines.where((l) => l.isDrink).fold(0, (sum, l) => sum + l.qty)
-      : 0;
+  /// The reward covered the whole order.
+  bool get isFreeReward => hasUsedReward && totalMinor == 0;
+
+  bool get isPaymentDue => paymentStatus == PaymentStatus.pending;
+
+  int get stampsEarned {
+    final fromServer = _stampsEarned;
+    if (fromServer != null) return fromServer;
+    if (status != OrderStatus.pickedUp) return 0;
+    final drinks = lines
+        .where((l) => l.isDrink)
+        .fold(0, (sum, l) => sum + l.qty);
+    return hasUsedReward && drinks > 0 ? drinks - 1 : drinks;
+  }
 
   bool get isActive => status.isActive;
 
@@ -120,6 +166,10 @@ final class Order {
     DateTime? pickupAt,
     String? shelfCode,
     DateTime? statusChangedAt,
+    PaymentMethod? paymentMethod,
+    PaymentStatus? paymentStatus,
+    int? lateMinutes,
+    String? cancelReason,
   }) => Order(
     id: id,
     code: code,
@@ -135,9 +185,15 @@ final class Order {
     taxMinor: taxMinor,
     shelfCode: shelfCode ?? this.shelfCode,
     statusChangedAt: statusChangedAt ?? this.statusChangedAt,
-    paymentLabel: paymentLabel,
-    isFreeReward: isFreeReward,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
+    paymentStatus: paymentStatus ?? this.paymentStatus,
+    hasUsedReward: hasUsedReward,
+    discountMinor: discountMinor,
     tipMinor: tipMinor,
+    lateMinutes: lateMinutes ?? this.lateMinutes,
+    cancelReason: cancelReason ?? this.cancelReason,
+    receiptUrl: receiptUrl,
+    stampsEarned: _stampsEarned,
   );
 }
 
@@ -145,28 +201,47 @@ final class Order {
 /// and shelf.
 final class OrderDraft {
   const OrderDraft({
+    required this.branchId,
+    required this.branchName,
     required this.customerName,
     required this.channel,
-    required this.branchName,
     required this.lines,
-    required this.taxMinor,
+    this.taxMinor = 0,
     this.customerId,
     this.pickupAt,
-    this.paymentLabel,
+    this.rewardId,
+    this.paymentMethod,
     this.tableLabel,
-    this.tipMinor = 0,
+    this.tipPercent = 0,
   });
 
+  final int branchId;
+  final String branchName;
   final String customerName;
+
+  /// The customer placing it, or the loyalty member at the counter.
   final int? customerId;
   final OrderChannel channel;
-  final String branchName;
   final List<OrderLine> lines;
+
+  /// Expected tax, for display only; the server works out the real one.
   final int taxMinor;
 
   /// Null means ASAP.
   final DateTime? pickupAt;
-  final String? paymentLabel;
+
+  /// Free-drink reward to spend on this order.
+  final int? rewardId;
+
+  /// Counter orders are paid at once; app orders on pickup.
+  final PaymentMethod? paymentMethod;
+
+  /// "Table 5"; turns a counter order into a table order.
   final String? tableLabel;
-  final int tipMinor;
+
+  /// 0, 5, 10 or 15.
+  final int tipPercent;
+
+  bool get isCounter =>
+      channel == OrderChannel.counter || channel == OrderChannel.table;
 }

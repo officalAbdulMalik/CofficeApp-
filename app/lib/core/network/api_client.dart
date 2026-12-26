@@ -6,6 +6,7 @@ import '../auth/session_controller.dart';
 import '../storage/token_store.dart';
 import 'api_config.dart';
 import 'auth_interceptor.dart';
+import 'connection.dart';
 import 'debug_log_interceptor.dart';
 import 'retry_interceptor.dart';
 
@@ -16,6 +17,7 @@ final apiClientProvider = Provider<Dio>((ref) {
     tokens: ref.watch(tokenStoreProvider),
     onUnauthorized: () =>
         ref.read(sessionControllerProvider.notifier).signOut(),
+    onConnection: ref.read(isOnlineProvider.notifier).report,
   );
   ref.onDispose(dio.close);
   return dio;
@@ -25,6 +27,7 @@ Dio createApiClient({
   required String baseUrl,
   required TokenStore tokens,
   required Future<void> Function() onUnauthorized,
+  void Function({required bool isOnline})? onConnection,
   HttpClientAdapter? adapter,
   Future<void> Function(Duration)? retryWait,
 }) {
@@ -42,6 +45,7 @@ Dio createApiClient({
   dio.interceptors.addAll([
     AuthInterceptor(tokens: tokens, onUnauthorized: onUnauthorized),
     RetryInterceptor(dio: dio, wait: retryWait),
+    if (onConnection != null) ConnectionInterceptor(onConnection),
     if (kDebugMode) DebugLogInterceptor(),
   ]);
   return dio;

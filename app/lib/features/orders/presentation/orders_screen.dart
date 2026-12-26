@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/session_controller.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
@@ -11,6 +12,8 @@ import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/secondary_button.dart';
 import '../../../core/widgets/segmented_control.dart';
 import '../domain/order.dart';
 import 'order_providers.dart';
@@ -27,14 +30,25 @@ class OrdersScreen extends ConsumerStatefulWidget {
 }
 
 class _OrdersScreenState extends ConsumerState<OrdersScreen> {
-  bool _showActive = false;
+  static const _pageSize = 20;
+
+  /// Null follows the orders: Active while something is on the way.
+  bool? _picked;
+
+  /// New orders push old ones onto later pages, so pages can overlap.
+  static Iterable<Order> olderThan(List<Order> live, List<Order> older) {
+    final seen = {for (final order in live) order.id};
+    return older.where((order) => !order.isActive && seen.add(order.id));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final isSignedIn = ref.watch(sessionControllerProvider) != null;
     final orders = ref.watch(myOrdersProvider);
+    final older = ref.watch(olderOrdersProvider);
     final activeCount = orders.value?.where((o) => o.isActive).length ?? 0;
+    final showActive = _picked ?? activeCount > 0;
 
     return Scaffold(
       body: SafeArea(
@@ -62,8 +76,8 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     ),
                     SizedBox(height: AppSpacing.smd.h),
                     SegmentedControl<bool>(
-                      selected: _showActive,
-                      onChanged: (v) => setState(() => _showActive = v),
+                      selected: showActive,
+                      onChanged: (v) => setState(() => _picked = v),
                       segments: [
                         (true, l10n.ordersActiveTab(activeCount)),
                         (false, l10n.ordersPastTab),
@@ -86,10 +100,17 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                       )
                     : switch (orders) {
                         AsyncData(:final value) => _OrderList(
-                          orders: value
-                              .where((o) => o.isActive == _showActive)
-                              .toList(),
-                          isActiveTab: _showActive,
+                          orders: [
+                            for (final order in value)
+                              if (order.isActive == showActive) order,
+                            if (!showActive) ...olderThan(value, older.orders),
+                          ],
+                          isActiveTab: showActive,
+                          // One page holds 20; fewer means that was all.
+                          canLoadMore:
+                              !showActive &&
+                              value.length >= _pageSize &&
+                              older.hasMore,
                         ),
                         AsyncError() => ErrorState(
                           onRetry: () => ref.invalidate(allOrdersProvider),
@@ -111,10 +132,23 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
 }
 
 class _OrderList extends ConsumerWidget {
-  const _OrderList({required this.orders, required this.isActiveTab});
+  const _OrderList({
+    required this.orders,
+    required this.isActiveTab,
+    required this.canLoadMore,
+  });
 
   final List<Order> orders;
   final bool isActiveTab;
+  final bool canLoadMore;
+
+  Future<void> _loadMore(BuildContext context, WidgetRef ref) async {
+    try {
+      await ref.read(olderOrdersProvider.notifier).loadMore();
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -129,7 +163,7 @@ class _OrderList extends ConsumerWidget {
       );
     }
     return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(allOrdersProvider),
+      onRefresh: () => ref.refresh(allOrdersProvider.future),
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
@@ -138,9 +172,17 @@ class _OrderList extends ConsumerWidget {
           AppSpacing.screen.w,
           AppSpacing.lg.h,
         ),
-        itemCount: orders.length,
+        itemCount: orders.length + (canLoadMore ? 1 : 0),
         separatorBuilder: (_, _) => SizedBox(height: AppSpacing.sm.h),
         itemBuilder: (context, i) {
+          if (i == orders.length) {
+            return SecondaryButton(
+              label: l10n.ordersLoadOlder,
+              onPressed: ref.watch(olderOrdersProvider).isLoading
+                  ? null
+                  : () => _loadMore(context, ref),
+            );
+          }
           final order = orders[i];
           return OrderCard(
             order: order,

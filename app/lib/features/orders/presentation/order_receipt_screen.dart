@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/models/money_format.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_radius.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
@@ -11,6 +14,7 @@ import '../../../core/widgets/brew_card.dart';
 import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
+import '../../../core/widgets/open_link.dart';
 import '../../../core/widgets/pinned_action_bar.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/screen_title_bar.dart';
@@ -21,6 +25,7 @@ import 'order_providers.dart';
 import 'reorder.dart';
 import 'widgets/order_dates.dart';
 import 'widgets/order_text.dart';
+import 'widgets/payment_text.dart';
 
 /// Items, branch, payment, stamps earned, receipt and "Report a problem"
 /// (section 8, screen 9).
@@ -37,8 +42,8 @@ class OrderReceiptScreen extends ConsumerWidget {
       body: SafeArea(
         child: ContentColumn(
           child: switch (order) {
-            AsyncData(value: final Order o) => _Receipt(order: o),
-            AsyncData() => Column(
+            AsyncData(:final value) => _Receipt(order: value),
+            AsyncError(error: NotFoundException()) => Column(
               children: [
                 ScreenTitleBar(title: l10n.navOrders),
                 Expanded(
@@ -49,8 +54,13 @@ class OrderReceiptScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            AsyncError() => ErrorState(
-              onRetry: () => ref.invalidate(allOrdersProvider),
+            AsyncError() => Column(
+              children: [
+                ScreenTitleBar(title: l10n.navOrders),
+                Expanded(
+                  child: ErrorState(onRetry: () => reloadOrder(ref, orderId)),
+                ),
+              ],
             ),
             _ => const Center(child: CircularProgressIndicator()),
           },
@@ -65,14 +75,14 @@ class _Receipt extends ConsumerWidget {
 
   final Order order;
 
-  void _comingSoon(BuildContext context) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(context.l10n.commonComingSoon)));
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final money = ref.watch(moneyFormatProvider);
+    final receipt = switch (order.receiptUrl) {
+      final String url => Uri.tryParse(url),
+      null => null,
+    };
     return Column(
       children: [
         ScreenTitleBar(title: l10n.orderTitle(order.code)),
@@ -94,9 +104,24 @@ class _Receipt extends ConsumerWidget {
                     const Divider(),
                     SizedBox(height: AppSpacing.xs.h),
                     TotalRow(
-                      label: l10n.orderTaxIncluded,
-                      value: money(order.taxMinor),
+                      label: l10n.cartSubtotal,
+                      value: money(order.subtotalMinor),
                     ),
+                    if (order.discountMinor > 0)
+                      TotalRow(
+                        label: l10n.orderDiscount,
+                        value: money(-order.discountMinor),
+                      ),
+                    if (order.taxMinor > 0)
+                      TotalRow(
+                        label: l10n.orderTax,
+                        value: money(order.taxMinor),
+                      ),
+                    if (order.tipMinor > 0)
+                      TotalRow(
+                        label: l10n.orderTip,
+                        value: money(order.tipMinor),
+                      ),
                   ],
                 ),
               ),
@@ -107,9 +132,7 @@ class _Receipt extends ConsumerWidget {
                     _InfoRow(label: l10n.orderBranch, value: order.branchName),
                     _InfoRow(
                       label: l10n.orderPaidWith,
-                      value: order.isFreeReward
-                          ? l10n.ordersFreeReward
-                          : order.paymentLabel ?? '—',
+                      value: order.paymentText(l10n),
                     ),
                     _InfoRow(
                       label: l10n.orderStampsEarned,
@@ -130,14 +153,19 @@ class _Receipt extends ConsumerWidget {
                   Expanded(
                     child: SecondaryButton(
                       label: l10n.orderGetReceipt,
-                      onPressed: () => _comingSoon(context),
+                      onPressed: receipt == null
+                          ? null
+                          : () => openLink(context, receipt),
                     ),
                   ),
                   SizedBox(width: AppSpacing.sm.w),
                   Expanded(
                     child: SecondaryButton(
                       label: l10n.orderReportProblem,
-                      onPressed: () => _comingSoon(context),
+                      onPressed: () => context.pushNamed(
+                        AppRoutes.help.name,
+                        queryParameters: {'order': '${order.id}'},
+                      ),
                     ),
                   ),
                 ],

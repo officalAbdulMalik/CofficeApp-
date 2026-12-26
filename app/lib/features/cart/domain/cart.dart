@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../menu/domain/menu_item.dart';
 
 /// One customized item in the cart.
@@ -39,8 +41,7 @@ final class CartLine {
 
   int get totalMinor => unitPriceMinor * qty;
 
-  /// Drinks earn a stamp each (section 6.7); food does not.
-  bool get isDrink => kind != ItemKind.bakery;
+  bool get isDrink => kind.isDrink;
 
   /// Same item with the same choices merges into one line.
   String get mergeKey => '$itemId:${choices.map((c) => c.id).join(',')}';
@@ -56,14 +57,21 @@ final class CartLine {
 }
 
 /// Cart totals. The server recalculates prices on checkout (section 12);
-/// these are for display.
+/// these are for display and follow the same rules.
 final class Cart {
-  const Cart({this.lines = const [], this.taxRateBp = 0});
+  const Cart({
+    this.lines = const [],
+    this.taxRateBp = 0,
+    this.hasReward = false,
+  });
 
   final List<CartLine> lines;
 
   /// Tax in basis points: 800 = 8 %.
   final int taxRateBp;
+
+  /// A free-drink reward is used on this cart.
+  final bool hasReward;
 
   bool get isEmpty => lines.isEmpty;
 
@@ -71,13 +79,34 @@ final class Cart {
 
   int get subtotalMinor => lines.fold(0, (sum, l) => sum + l.totalMinor);
 
-  /// Rounded half up to the nearest minor unit.
-  int get taxMinor => (subtotalMinor * taxRateBp + 5000) ~/ 10000;
+  bool get hasDrink => lines.any((l) => l.isDrink);
 
-  int get totalMinor => subtotalMinor + taxMinor;
+  /// The reward covers the most expensive drink.
+  int get discountMinor => hasReward
+      ? lines
+            .where((l) => l.isDrink)
+            .fold(0, (most, l) => max(most, l.unitPriceMinor))
+      : 0;
 
-  int get stampsToEarn =>
-      lines.where((l) => l.isDrink).fold(0, (sum, l) => sum + l.qty);
+  /// On what's left after the reward, rounded half up.
+  int get taxMinor =>
+      ((subtotalMinor - discountMinor) * taxRateBp + 5000) ~/ 10000;
+
+  int get totalMinor => subtotalMinor - discountMinor + taxMinor;
+
+  /// A drink paid with a reward earns nothing.
+  int get stampsToEarn {
+    final drinks = lines
+        .where((l) => l.isDrink)
+        .fold(0, (sum, l) => sum + l.qty);
+    return hasReward && drinks > 0 ? drinks - 1 : drinks;
+  }
+
+  /// Tells apart carts that would place different orders.
+  String get signature => [
+    for (final line in lines) '${line.mergeKey}x${line.qty}',
+    hasReward,
+  ].join(';');
 
   Cart add(CartLine line) {
     final index = lines.indexWhere((l) => l.mergeKey == line.mergeKey);
@@ -92,9 +121,28 @@ final class Cart {
       ? removeAt(index)
       : _with([...lines]..[index] = lines[index].copyWith(qty: qty));
 
-  Cart withTaxRate(int bp) => Cart(lines: lines, taxRateBp: bp);
+  /// Swaps a line for an edited one, joining an identical line if there is
+  /// one.
+  Cart replaceAt(int index, CartLine line) {
+    final twin = lines.indexWhere((l) => l.mergeKey == line.mergeKey);
+    if (twin < 0 || twin == index) {
+      return _with([...lines]..[index] = line);
+    }
+    return removeAt(index).add(line);
+  }
+
+  Cart withTaxRate(int bp) =>
+      Cart(lines: lines, taxRateBp: bp, hasReward: hasReward);
+
+  Cart withReward({required bool isUsed}) =>
+      Cart(lines: lines, taxRateBp: taxRateBp, hasReward: isUsed);
 
   Cart clear() => Cart(taxRateBp: taxRateBp);
 
-  Cart _with(List<CartLine> next) => Cart(lines: next, taxRateBp: taxRateBp);
+  Cart _with(List<CartLine> next) => Cart(
+    lines: next,
+    taxRateBp: taxRateBp,
+    // A reward needs a drink to spend it on.
+    hasReward: hasReward && next.any((l) => l.isDrink),
+  );
 }

@@ -14,8 +14,8 @@ abstract interface class KeyValueStore {
   Future<void> remove(String key);
 }
 
-/// Defaults to memory only until a persistent store is approved
-/// (INSTRUCTIONS.md 14.12). Override it in `main` once one exists.
+/// Memory only by default, for tests; `main` overrides it with
+/// `PreferencesStore`.
 final keyValueStoreProvider = Provider<KeyValueStore>(
   (ref) => InMemoryKeyValueStore(),
 );

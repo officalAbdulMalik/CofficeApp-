@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
@@ -12,6 +13,7 @@ import '../../../core/widgets/brew_card.dart';
 import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/screen_title_bar.dart';
 import '../../../core/widgets/stamp_bar.dart';
 import '../domain/rewards_summary.dart';
@@ -123,6 +125,14 @@ class _Rewards extends ConsumerWidget {
           SizedBox(height: AppSpacing.smd.h),
           _RewardCard(reward: reward),
         ],
+        if (summary.rewards.isEmpty) ...[
+          SizedBox(height: AppSpacing.smd.h),
+          Text(l10n.rewardsEmpty, style: context.text.bodySmall),
+        ],
+        if (summary.inviteCode case final String code) ...[
+          SizedBox(height: AppSpacing.smd.h),
+          _InviteCard(code: code),
+        ],
         if (hasPass) ...[
           SizedBox(height: AppSpacing.smd.h),
           const _CoffeePassCard(),
@@ -187,13 +197,50 @@ class _RewardCard extends StatelessWidget {
   }
 }
 
+/// The customer's own code to give to friends.
+class _InviteCard extends StatelessWidget {
+  const _InviteCard({required this.code});
+
+  final String code;
+
+  Future<void> _copy(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: code));
+    if (!context.mounted) return;
+    showMessage(context, context.l10n.rewardsInviteCopied);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BrewCard(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.rewardsInviteTitle, style: context.text.bodySmall),
+                Text(code, style: context.text.titleLarge),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.rewardsInviteCopy,
+            onPressed: () => _copy(context),
+            icon: const Icon(Icons.copy_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _CoffeePassCard extends StatelessWidget {
   const _CoffeePassCard();
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final c = context.colors;
     return BrewCard(
       tone: BrewCardTone.feature,
       child: Column(
@@ -202,17 +249,6 @@ class _CoffeePassCard extends StatelessWidget {
           Text(l10n.rewardsCoffeePass, style: context.text.headlineSmall),
           SizedBox(height: AppSpacing.xs.h),
           Text(l10n.rewardsCoffeePassBody, style: context.text.bodyMedium),
-          SizedBox(height: AppSpacing.smd.h),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: c.accent,
-              foregroundColor: c.ink,
-            ),
-            onPressed: () => ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(l10n.commonComingSoon))),
-            child: Text(l10n.rewardsSeeCoffeePass),
-          ),
         ],
       ),
     );

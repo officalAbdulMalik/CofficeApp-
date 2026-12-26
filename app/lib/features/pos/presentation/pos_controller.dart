@@ -1,11 +1,13 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/brand/brand_config.dart';
+import '../../../core/network/idempotency_key.dart';
 import '../../branches/presentation/branch_providers.dart';
 import '../../cart/domain/cart.dart';
+import '../../cart/domain/order_lines.dart';
 import '../../menu/domain/menu_item.dart';
+import '../../menu/presentation/menu_providers.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/domain/order.dart';
 import '../../rewards/data/loyalty_lookup_repository.dart';
@@ -17,10 +19,23 @@ final posControllerProvider = NotifierProvider<PosController, PosTicket>(
 
 /// Builds a counter order and sends it to the same bar queue as app orders.
 class PosController extends Notifier<PosTicket> {
+  final _key = IdempotencyKey();
+  bool _isPaying = false;
+
   @override
-  PosTicket build() => PosTicket(
-    cart: Cart(taxRateBp: ref.watch(brandConfigProvider).taxRateBp),
-  );
+  PosTicket build() {
+    // A new person at the tablet starts with a clean ticket.
+    ref.watch(sessionControllerProvider.select((s) => s?.userId));
+    final fallback = ref.watch(brandConfigProvider).taxRateBp;
+    ref.listen(menuProvider.select((menu) => menu.value?.taxRateBp), (_, bp) {
+      if (bp != null) state = state.copyWith(cart: state.cart.withTaxRate(bp));
+    });
+    return PosTicket(
+      cart: Cart(
+        taxRateBp: ref.read(menuProvider).value?.taxRateBp ?? fallback,
+      ),
+    );
+  }
 
   /// Tapping a tile adds it with the default size and milk.
   void addItem(MenuItem item) {
@@ -35,8 +50,20 @@ class PosController extends Notifier<PosTicket> {
   void setQty(int index, int qty) =>
       state = state.copyWith(cart: state.cart.setQty(index, qty));
 
+  void replaceLine(int index, CartLine line) =>
+      state = state.copyWith(cart: state.cart.replaceAt(index, line));
+
   void setTip(int percent) => state = state.copyWith(tipPercent: percent);
 
+  void setDetails({required String name, required String table}) => state =
+      state.copyWith(customerName: name.trim(), tableLabel: table.trim());
+
+  void setReward({required bool isUsed}) =>
+      state = state.copyWith(cart: state.cart.withReward(isUsed: isUsed));
+
+  void clear() => state = PosTicket(cart: state.cart.clear());
+
+  /// Throws an `ApiException` when the lookup itself failed.
   Future<void> lookUp(String phone) async {
     final digits = phone.replaceAll(RegExp(r'\D'), '');
     if (digits.isEmpty) return;
@@ -49,52 +76,67 @@ class PosController extends Notifier<PosTicket> {
         : state.copyWith(member: member, isLookupMissed: false);
   }
 
-  void clearMember() =>
-      state = state.copyWith(clearMember: true, isLookupMissed: false);
+  void clearMember() => state = state.copyWith(
+    clearMember: true,
+    isLookupMissed: false,
+    cart: state.cart.withReward(isUsed: false),
+  );
 
-  bool _isPaying = false;
-
-  /// Sends the ticket to the bar and starts a fresh one. Returns the order.
-  /// [walkInName] goes on the cup when no loyalty member is attached.
-  Future<Order?> pay({
-    required String paymentLabel,
+  /// Sends the ticket to the bar and starts a fresh one. Returns the order,
+  /// or null when there is nothing to send. On an `ApiException` the ticket
+  /// stays, and paying again never sends it twice.
+  Future<Order?> pay(
+    PaymentMethod payment, {
     required String walkInName,
   }) async {
     final ticket = state;
     final branch = ref.read(selectedBranchProvider);
     if (_isPaying || ticket.cart.isEmpty || branch == null) return null;
     _isPaying = true;
-    final Order order;
+    final member = ticket.member;
+    final name = ticket.customerName.isEmpty
+        ? member?.name ?? walkInName
+        : ticket.customerName;
+    final table = ticket.tableLabel;
+    final reward = ticket.cart.hasReward ? member?.rewards.firstOrNull : null;
     try {
-      order = await ref
+      final order = await ref
           .read(orderRepositoryProvider)
           .placeOrder(
             OrderDraft(
-              customerName: ticket.member?.name ?? walkInName,
-              channel: OrderChannel.counter,
-              branchName: '${branch.name} · ${branch.area}',
+              branchId: branch.id,
+              branchName: branch.fullName,
+              customerName: name,
+              customerId: member?.id,
+              channel: table.isEmpty
+                  ? OrderChannel.counter
+                  : OrderChannel.table,
+              tableLabel: table.isEmpty ? null : table,
               taxMinor: ticket.cart.taxMinor,
-              tipMinor: ticket.tipMinor,
-              paymentLabel: paymentLabel,
-              lines: [
-                for (final line in ticket.cart.lines)
-                  OrderLine(
-                    itemId: line.itemId,
-                    name: line.itemName,
-                    choiceNames: [for (final c in line.choices) c.name],
-                    qty: line.qty,
-                    unitPriceMinor: line.unitPriceMinor,
-                    isDrink: line.isDrink,
-                  ),
-              ],
+              tipPercent: ticket.tipPercent,
+              paymentMethod: payment,
+              rewardId: reward?.id,
+              lines: ticket.cart.toOrderLines(),
             ),
-            idempotencyKey:
-                '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}',
+            // The method isn't part of it: after a lost reply the first
+            // payment counts, whatever is tapped next.
+            idempotencyKey: _key.forOrder(
+              [
+                branch.id,
+                name,
+                table,
+                member?.id,
+                reward?.id,
+                ticket.tipPercent,
+                ticket.cart.signature,
+              ].join('|'),
+            ),
           );
+      _key.clear();
+      if (ref.mounted) clear();
+      return order;
     } finally {
       _isPaying = false;
     }
-    if (ref.mounted) state = PosTicket(cart: ticket.cart.clear());
-    return order;
   }
 }

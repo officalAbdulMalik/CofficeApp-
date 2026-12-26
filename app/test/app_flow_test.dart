@@ -1,6 +1,5 @@
 import 'package:brewline_app/app.dart';
 import 'package:brewline_app/core/widgets/primary_button.dart';
-import 'package:brewline_app/features/orders/data/sample_order_repository.dart';
 import 'package:brewline_app/features/orders/domain/order.dart';
 import 'package:brewline_app/features/queue/presentation/queue_providers.dart';
 import 'package:flutter/material.dart';

@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/storage/token_store.dart';
 import '../../account/data/account_repository.dart';
 import '../data/auth_repository.dart';
 import '../domain/sign_in_state.dart';
@@ -21,25 +23,42 @@ class SignInController extends Notifier<SignInState> {
 
   Timer? _resendTimer;
   VerifiedUser? _pending;
+  late TokenStore _tokens;
 
   @override
   SignInState build() {
-    ref.onDispose(() => _resendTimer?.cancel());
+    _tokens = ref.watch(tokenStoreProvider);
+    ref.onDispose(() {
+      _resendTimer?.cancel();
+      _forgetPending();
+    });
     return const SignInPhone();
   }
 
-  static String digitsOnly(String raw) => raw.replaceAll(RegExp(r'\D'), '');
+  /// The number without spaces or the leading 0 people type at home.
+  static String digitsOnly(String raw) =>
+      raw.replaceAll(RegExp(r'\D'), '').replaceFirst(RegExp('^0'), '');
 
   static bool isValidPhone(String raw) => digitsOnly(raw).length == phoneDigits;
 
   Future<void> sendCode(String rawPhone) async {
     final phone = digitsOnly(rawPhone);
     if (phone.length != phoneDigits) {
-      state = const SignInPhone(hasError: true);
+      state = const SignInPhone(error: InvalidPhoneException());
       return;
     }
     state = const SignInPhone(isSending: true);
-    await ref.read(authRepositoryProvider).requestCode(phone);
+    try {
+      await ref.read(authRepositoryProvider).requestCode(phone);
+    } on ValidationException {
+      if (ref.mounted) {
+        state = const SignInPhone(error: InvalidPhoneException());
+      }
+      return;
+    } on ApiException catch (error) {
+      if (ref.mounted) state = SignInPhone(error: error);
+      return;
+    }
     if (!ref.mounted) return;
     state = SignInCode(phone: phone, resendIn: resendAfter);
     _startResendCountdown();
@@ -48,16 +67,31 @@ class SignInController extends Notifier<SignInState> {
   Future<void> resend() async {
     final current = state;
     if (current is! SignInCode || current.resendIn > Duration.zero) return;
-    await ref.read(authRepositoryProvider).requestCode(current.phone);
-    if (!ref.mounted) return;
-    state = current.copyWith(resendIn: resendAfter, hasError: false);
+    // Counting starts at once, so a second tap can't send a second text.
+    state = SignInCode(phone: current.phone, resendIn: resendAfter);
     _startResendCountdown();
+    try {
+      await ref.read(authRepositoryProvider).requestCode(current.phone);
+    } on ApiException catch (error) {
+      if (ref.mounted && state is SignInCode) {
+        _resendTimer?.cancel();
+        state = SignInCode(
+          phone: current.phone,
+          resendIn: Duration.zero,
+          error: error,
+        );
+      }
+    }
   }
 
   Future<void> verify(String code) async {
     final current = state;
     if (current is! SignInCode || current.isVerifying) return;
-    state = current.copyWith(isVerifying: true, hasError: false);
+    state = SignInCode(
+      phone: current.phone,
+      resendIn: current.resendIn,
+      isVerifying: true,
+    );
     try {
       final user = await ref
           .read(authRepositoryProvider)
@@ -65,41 +99,69 @@ class SignInController extends Notifier<SignInState> {
       if (!ref.mounted) return;
       _resendTimer?.cancel();
       if (user.isNewUser) {
+        // Saving the name needs the token, but the router must not leave
+        // this screen until there is a name.
+        await _tokens.write(user.token);
         _pending = user;
-        state = const SignInProfile();
+        if (ref.mounted) state = const SignInProfile();
       } else {
         await _complete(user.session, user.token);
       }
-    } on InvalidCodeException {
+    } on Exception catch (error) {
       if (!ref.mounted) return;
       final latest = state;
       if (latest is SignInCode) {
-        state = latest.copyWith(isVerifying: false, hasError: true);
+        state = SignInCode(
+          phone: latest.phone,
+          resendIn: latest.resendIn,
+          error: error,
+        );
       }
     }
   }
 
-  Future<void> saveProfile({required String name, DateTime? birthday}) async {
+  Future<void> saveProfile({
+    required String name,
+    DateTime? birthday,
+    String inviteCode = '',
+  }) async {
     final user = _pending;
     final trimmed = name.trim();
     if (user == null || trimmed.isEmpty) return;
     state = const SignInProfile(isSaving: true);
-    await ref
-        .read(accountRepositoryProvider)
-        .updateProfile(name: trimmed, birthday: birthday);
-    final session = Session(
-      userId: user.session.userId,
-      displayName: trimmed,
-      role: user.session.role,
-    );
-    await _complete(session, user.token);
+    try {
+      final invite = inviteCode.trim();
+      await ref
+          .read(accountRepositoryProvider)
+          .updateProfile(
+            name: trimmed,
+            birthday: birthday,
+            inviteCode: invite.isEmpty ? null : invite,
+          );
+    } on UnauthorizedException {
+      if (ref.mounted) restart();
+      return;
+    } on ApiException catch (error) {
+      if (ref.mounted) state = SignInProfile(error: error);
+      return;
+    }
+    if (!ref.mounted) return;
+    _pending = null;
+    await _complete(user.session.renamed(trimmed), user.token);
   }
 
   /// Back from the code or name step to the phone step.
   void restart() {
     _resendTimer?.cancel();
-    _pending = null;
+    _forgetPending();
     state = const SignInPhone();
+  }
+
+  /// Leaving before giving a name must not leave a token behind.
+  void _forgetPending() {
+    if (_pending == null) return;
+    _pending = null;
+    unawaited(_tokens.clear());
   }
 
   Future<void> _complete(Session session, String token) async {
@@ -118,9 +180,7 @@ class SignInController extends Notifier<SignInState> {
         return;
       }
       final next = current.resendIn - const Duration(seconds: 1);
-      state = current.copyWith(
-        resendIn: next.isNegative ? Duration.zero : next,
-      );
+      state = current.countDown(next.isNegative ? Duration.zero : next);
       if (next <= Duration.zero) timer.cancel();
     });
   }

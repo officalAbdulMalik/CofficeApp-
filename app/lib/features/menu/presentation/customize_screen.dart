@@ -40,7 +40,7 @@ class CustomizeScreen extends ConsumerWidget {
           title: context.l10n.customizeNotFound,
         ),
       },
-      AsyncError() => ErrorState(onRetry: () => ref.invalidate(menuProvider)),
+      AsyncError() => ErrorState(onRetry: () => reloadMenu(ref)),
       _ => const Center(child: CircularProgressIndicator()),
     };
     return Scaffold(body: ContentColumn(child: body));
@@ -60,12 +60,15 @@ class _CustomizerState extends ConsumerState<_Customizer> {
   late final Map<String, OptionChoice> _primary = {
     for (final g in widget.item.primaryGroups) g.id: g.defaultChoice,
   };
-  final List<OptionChoice> _extras = [];
+  final Map<String, List<OptionChoice>> _extras = {};
   int _qty = 1;
 
   CartLine get _line => CartLine.fromItem(
     widget.item,
-    choices: [..._primary.values, ..._extras],
+    choices: [
+      ..._primary.values,
+      for (final picked in _extras.values) ...picked,
+    ],
     qty: _qty,
   );
 
@@ -91,7 +94,6 @@ class _CustomizerState extends ConsumerState<_Customizer> {
   Widget build(BuildContext context) {
     final item = widget.item;
     final money = ref.watch(moneyFormatProvider);
-    final extrasGroup = item.extraGroups.firstOrNull;
     return Column(
       children: [
         Expanded(
@@ -133,16 +135,13 @@ class _CustomizerState extends ConsumerState<_Customizer> {
                         ],
                       ),
                     ],
-                    if (extrasGroup != null) ...[
+                    for (final group in item.extraGroups) ...[
                       SizedBox(height: AppSpacing.mdl.h),
                       ExtrasRow(
-                        group: extrasGroup,
-                        selected: _extras,
-                        onChanged: (picked) => setState(
-                          () => _extras
-                            ..clear()
-                            ..addAll(picked),
-                        ),
+                        group: group,
+                        selected: _extras[group.id] ?? const [],
+                        onChanged: (picked) =>
+                            setState(() => _extras[group.id] = picked),
                       ),
                     ],
                   ],
@@ -155,7 +154,7 @@ class _CustomizerState extends ConsumerState<_Customizer> {
           qty: _qty,
           total: money(_line.totalMinor),
           onQty: (q) => setState(() => _qty = q),
-          onAdd: _add,
+          onAdd: item.isSoldOut ? null : _add,
         ),
       ],
     );
@@ -171,6 +170,7 @@ class _CustomizerState extends ConsumerState<_Customizer> {
     if (detail != null) return detail;
     final delta = choice.priceDeltaMinor;
     if (delta > 0) return context.l10n.customizePriceDelta(money(delta));
+    if (delta < 0) return money(delta);
     return context.l10n.customizeFree;
   }
 }
@@ -219,7 +219,9 @@ class _AddBar extends StatelessWidget {
   final int qty;
   final String total;
   final ValueChanged<int> onQty;
-  final VoidCallback onAdd;
+
+  /// Null while the item is sold out.
+  final VoidCallback? onAdd;
 
   static const _maxQty = 20;
 
@@ -227,7 +229,9 @@ class _AddBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final stepper = QtyStepper(value: qty, max: _maxQty, onChanged: onQty);
     final button = PrimaryButton(
-      label: context.l10n.customizeAddToCart,
+      label: onAdd == null
+          ? context.l10n.menuSoldOutToday
+          : context.l10n.customizeAddToCart,
       trailing: total,
       onPressed: onAdd,
     );

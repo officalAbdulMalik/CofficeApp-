@@ -3,19 +3,27 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/auth/permission.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/models/branch.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/connection.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_sizes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/error_state.dart';
+import '../../../core/widgets/messages.dart';
+import '../../auth/presentation/session_actions.dart';
 import '../../branches/data/branch_repository.dart';
 import '../../branches/presentation/branch_providers.dart';
-import '../../orders/data/order_repository.dart';
+import '../../branches/presentation/widgets/branch_picker_sheet.dart';
 import '../../orders/domain/order.dart';
 import '../../orders/presentation/order_providers.dart';
+import '../../shifts/presentation/clock_sheet.dart';
 import 'queue_providers.dart';
+import 'ticket_actions.dart';
 import 'widgets/ordering_mode_switch.dart';
 import 'widgets/sold_out_bar.dart';
 import 'widgets/ticket_card.dart';
@@ -46,7 +54,9 @@ class QueueScreen extends ConsumerWidget {
                 child: switch (columns) {
                   AsyncData(:final value) => _Columns(columns: value),
                   AsyncError() => ErrorState(
-                    onRetry: () => ref.invalidate(allOrdersProvider),
+                    onRetry: () => ref
+                      ..invalidate(branchesProvider)
+                      ..invalidate(allOrdersProvider),
                   ),
                   _ => const Center(child: CircularProgressIndicator()),
                 },
@@ -68,7 +78,9 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final branch = ref.watch(selectedBranchProvider);
-    final barista = ref.watch(sessionControllerProvider)?.displayName ?? '';
+    final session = ref.watch(sessionControllerProvider);
+    final barista = session?.displayName ?? '';
+    final canSwitchBranch = session?.can(Permission.manageAllBranches) ?? false;
     final mode = branch?.orderingMode ?? AppOrderingMode.on;
     return Wrap(
       alignment: WrapAlignment.spaceBetween,
@@ -98,14 +110,20 @@ class _Header extends ConsumerWidget {
           children: [
             OrderingModeSwitch(
               mode: mode,
-              onChanged: (next) {
-                if (branch == null) return;
-                ref
-                    .read(branchRepositoryProvider)
-                    .setOrderingMode(branch.id, next);
-              },
+              onChanged: (next) => _setMode(context, ref, branch, next),
             ),
             SizedBox(width: AppSpacing.sm.w),
+            if (canSwitchBranch)
+              IconButton(
+                tooltip: l10n.queueSwitchBranch,
+                onPressed: () => _switchBranch(context, ref),
+                icon: const Icon(Icons.storefront_rounded),
+              ),
+            IconButton(
+              tooltip: l10n.clockOpen,
+              onPressed: () => ClockSheet.show(context),
+              icon: const Icon(Icons.schedule_rounded),
+            ),
             IconButton(
               tooltip: l10n.staffOpenPos,
               onPressed: () => context.goNamed(AppRoutes.staffPos.name),
@@ -113,14 +131,46 @@ class _Header extends ConsumerWidget {
             ),
             IconButton(
               tooltip: l10n.accountLogOut,
-              onPressed: () =>
-                  ref.read(sessionControllerProvider.notifier).signOut(),
+              onPressed: () => _logOut(context),
               icon: const Icon(Icons.logout_rounded),
             ),
           ],
         ),
       ],
     );
+  }
+
+  Future<void> _setMode(
+    BuildContext context,
+    WidgetRef ref,
+    Branch? branch,
+    AppOrderingMode mode,
+  ) async {
+    if (branch == null) return;
+    try {
+      await ref.read(branchRepositoryProvider).setOrderingMode(branch.id, mode);
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
+    }
+  }
+
+  Future<void> _switchBranch(BuildContext context, WidgetRef ref) async {
+    final picked = await BranchPickerSheet.show(context);
+    if (picked != null) {
+      ref.read(selectedBranchIdProvider.notifier).select(picked);
+    }
+  }
+
+  Future<void> _logOut(BuildContext context) async {
+    final l10n = context.l10n;
+    final container = ProviderScope.containerOf(context);
+    final confirmed = await ConfirmSheet.show(
+      context,
+      title: l10n.queueLogOutTitle,
+      message: l10n.queueLogOutMessage,
+      confirmLabel: l10n.accountLogOut,
+    );
+    if (confirmed) await logOut(container);
   }
 }
 
@@ -129,17 +179,12 @@ class _Columns extends ConsumerWidget {
 
   final Map<OrderStatus, List<Order>> columns;
 
-  static OrderStatus _next(OrderStatus status) => switch (status) {
-    OrderStatus.received => OrderStatus.making,
-    OrderStatus.making => OrderStatus.ready,
-    _ => OrderStatus.pickedUp,
-  };
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final c = context.colors;
     final now = ref.watch(queueClockProvider).value ?? DateTime.now();
+    final busy = ref.watch(ticketActionsProvider);
     final titles = {
       OrderStatus.received: (l10n.queueColumnNew, c.accentLight),
       OrderStatus.making: (l10n.queueColumnMaking, c.accent),
@@ -188,11 +233,12 @@ class _Columns extends ConsumerWidget {
                       itemBuilder: (context, i) {
                         final order = columns[status]![i];
                         return TicketCard(
+                          key: ValueKey(order.id),
                           order: order,
                           now: now,
-                          onAction: () => ref
-                              .read(orderRepositoryProvider)
-                              .setStatus(order.id, _next(order.status)),
+                          isBusy: busy.contains(order.id),
+                          onAction: () => advanceTicket(context, ref, order),
+                          onCancel: () => cancelTicket(context, ref, order),
                         );
                       },
                     ),
@@ -206,20 +252,29 @@ class _Columns extends ConsumerWidget {
   }
 }
 
-class _Footer extends StatelessWidget {
+class _Footer extends ConsumerWidget {
   const _Footer();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isOnline = ref.watch(isOnlineProvider);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         const Expanded(child: SoldOutBar()),
         SizedBox(width: AppSpacing.md.w),
-        Text(
-          context.l10n.queueOnline,
-          style: context.text.labelMedium?.copyWith(
-            color: context.colors.success,
+        Flexible(
+          child: Semantics(
+            liveRegion: true,
+            child: Text(
+              isOnline ? context.l10n.queueOnline : context.l10n.queueOffline,
+              textAlign: TextAlign.end,
+              style: context.text.labelMedium?.copyWith(
+                color: isOnline
+                    ? context.colors.success
+                    : context.colors.danger,
+              ),
+            ),
           ),
         ),
       ],

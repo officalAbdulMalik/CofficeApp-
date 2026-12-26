@@ -9,13 +9,17 @@ import '../core/router/route_guard.dart';
 import '../core/router/routes.dart';
 import '../features/account/presentation/account_screen.dart';
 import '../features/account/presentation/delete_account_screen.dart';
+import '../features/account/presentation/edit_profile_screen.dart';
+import '../features/account/presentation/help_screen.dart';
 import '../features/auth/presentation/sign_in_screen.dart';
 import '../features/cart/presentation/cart_screen.dart';
 import '../features/customer_shell/presentation/customer_shell_screen.dart';
+import '../features/day_close/presentation/day_close_screen.dart';
 import '../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/menu/presentation/customize_screen.dart';
 import '../features/menu/presentation/menu_screen.dart';
+import '../features/notifications/presentation/inbox_screen.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/orders/presentation/order_receipt_screen.dart';
 import '../features/orders/presentation/order_status_screen.dart';
@@ -123,6 +127,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                     (_) => const RewardsScreen(),
                   ),
                   overTabs(
+                    AppRoutes.editProfile,
+                    AppRoutes.account,
+                    (_) => const EditProfileScreen(),
+                  ),
+                  overTabs(
+                    AppRoutes.help,
+                    AppRoutes.account,
+                    (s) => HelpScreen(
+                      orderId: int.tryParse(
+                        s.uri.queryParameters['order'] ?? '',
+                      ),
+                    ),
+                  ),
+                  overTabs(
+                    AppRoutes.inbox,
+                    AppRoutes.account,
+                    (_) => const InboxScreen(),
+                  ),
+                  overTabs(
                     AppRoutes.deleteAccount,
                     AppRoutes.account,
                     (_) => const DeleteAccountScreen(),
@@ -135,6 +158,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       _route(AppRoutes.staffQueue, const QueueScreen()),
       _route(AppRoutes.staffPos, const PosScreen()),
+      _route(AppRoutes.staffDayClose, const DayCloseScreen()),
       _route(AppRoutes.designGallery, const DesignGalleryScreen()),
     ],
   );

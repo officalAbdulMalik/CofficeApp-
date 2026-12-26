@@ -1,13 +1,34 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/network/api_call.dart';
+import '../../../core/network/api_client.dart';
+import '../domain/rewards_summary.dart';
 
 /// A loyalty member found by phone at the counter.
 final class LoyaltyMember {
   const LoyaltyMember({
+    required this.id,
     required this.name,
     required this.maskedPhone,
     required this.stamps,
     this.goal = 10,
+    this.rewards = const [],
   });
+
+  factory LoyaltyMember.fromJson(Map<String, Object?> json) => LoyaltyMember(
+    id: json['id']! as int,
+    name: json['name']! as String,
+    maskedPhone: json['masked_phone']! as String,
+    stamps: json['stamps']! as int,
+    goal: json['goal']! as int,
+    rewards: [
+      for (final reward in json['rewards']! as List<Object?>)
+        Reward.fromJson(reward! as Map<String, Object?>),
+    ],
+  );
+
+  final int id;
 
   /// "Usman K."
   final String name;
@@ -17,7 +38,10 @@ final class LoyaltyMember {
   final int stamps;
   final int goal;
 
-  /// The next drink is free once the card is one stamp short of full.
+  /// Free drinks ready to use now.
+  final List<Reward> rewards;
+
+  /// The next drink fills the card.
   bool get isNextDrinkFree => stamps >= goal - 1;
 }
 
@@ -27,29 +51,24 @@ abstract interface class LoyaltyLookupRepository {
   Future<LoyaltyMember?> findByPhone(String digits);
 }
 
-final class SampleLoyaltyLookupRepository implements LoyaltyLookupRepository {
-  const SampleLoyaltyLookupRepository();
+final class ApiLoyaltyLookupRepository implements LoyaltyLookupRepository {
+  const ApiLoyaltyLookupRepository(this._dio);
 
-  static const _members = {
-    '3001234567': LoyaltyMember(
-      name: 'Sara K.',
-      maskedPhone: '0300 •••• 567',
-      stamps: 7,
-    ),
-    '3004561812': LoyaltyMember(
-      name: 'Usman K.',
-      maskedPhone: '0300 •••• 812',
-      stamps: 9,
-    ),
-  };
+  final Dio _dio;
 
   @override
-  Future<LoyaltyMember?> findByPhone(String digits) async {
-    final national = digits.startsWith('0') ? digits.substring(1) : digits;
-    return _members[national];
-  }
+  Future<LoyaltyMember?> findByPhone(String digits) => apiCall(() async {
+    final response = await _dio.get<Map<String, Object?>>(
+      '/staff/members',
+      queryParameters: {'phone': digits},
+    );
+    final member = response.data!['member'];
+    return member is Map<String, Object?>
+        ? LoyaltyMember.fromJson(member)
+        : null;
+  });
 }
 
 final loyaltyLookupRepositoryProvider = Provider<LoyaltyLookupRepository>(
-  (ref) => const SampleLoyaltyLookupRepository(),
+  (ref) => ApiLoyaltyLookupRepository(ref.watch(apiClientProvider)),
 );

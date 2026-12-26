@@ -3,8 +3,6 @@ import 'package:brewline_app/core/config/app_config.dart';
 import 'package:brewline_app/core/theme/app_palettes.dart';
 import 'package:brewline_app/features/cart/domain/cart.dart';
 import 'package:brewline_app/features/cart/presentation/cart_controller.dart';
-import 'package:brewline_app/features/menu/data/sample_menu.dart';
-import 'package:brewline_app/features/orders/data/sample_order_repository.dart';
 import 'package:brewline_app/features/queue/presentation/queue_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,10 +40,17 @@ Future<ProviderContainer> pumpScreen(
   double textScale = 1,
   bool withCart = false,
   SampleOrderRepository? orders,
+  SampleMenuRepository? menu,
+  SampleBranchRepository? branches,
 }) async {
   final container = ProviderContainer(
     overrides: [
-      ...appOverrides(session: session, orders: orders),
+      ...appOverrides(
+        session: session,
+        orders: orders,
+        menu: menu,
+        branches: branches,
+      ),
       queueClockProvider.overrideWith((ref) => Stream.value(testNow)),
     ],
   );

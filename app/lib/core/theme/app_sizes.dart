@@ -39,6 +39,12 @@ abstract final class AppSizes {
   /// Staff tablet order panel width.
   static const double posPanel = 380;
 
+  /// Widest a bottom sheet gets on tablets.
+  static const double sheetMaxWidth = 560;
+
+  /// Unread dot on the messages button.
+  static const double badge = 10;
+
   /// Text scale at which side-by-side controls stack vertically.
   static const double stackTextScale = 1.5;
 

@@ -186,17 +186,8 @@
       }
     }
   },
-  "commonComingSoon": "Coming soon",
   "cartTitle": "Your cart",
   "cartRemove": "Remove",
-  "cartQty": "×{count}",
-  "@cartQty": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "cartPickupAtBranch": "Pickup at {branch}",
   "@cartPickupAtBranch": {
     "placeholders": {
@@ -229,8 +220,6 @@
   "cartSlotsError": "We couldn't load pickup times. ASAP still works.",
   "cartBusyNote": "The bar is busy, so pickup is about 10 minutes later.",
   "cartPausedMessage": "App ordering is paused for a moment. Order at the counter, or try again soon.",
-  "cartPayWith": "Pay with",
-  "cartPayAtCheckout": "Sign in to choose a card",
   "cartSubtotal": "Subtotal",
   "cartTax": "Tax",
   "cartTotal": "Total",
@@ -352,9 +341,9 @@
   },
   "orderReadyNow": "Ready now",
   "orderReceivedTitle": "We got your order",
-  "orderReceivedBody": "The bar will start it in a moment. We will notify you when it is on the shelf.",
+  "orderReceivedBody": "The bar will start it in a moment. This page tells you when it is on the shelf.",
   "orderMakingTitle": "Making your drinks",
-  "orderMakingBody": "We will notify you when it is on the shelf. Skip the queue and go straight to pickup.",
+  "orderMakingBody": "This page tells you when it is on the shelf. Skip the queue and go straight to pickup.",
   "orderReadyTitle": "Your order is ready",
   "orderReadyBody": "It is waiting on shelf {shelf}. Skip the queue and grab it.",
   "@orderReadyBody": {
@@ -381,7 +370,6 @@
       }
     }
   },
-  "orderTaxIncluded": "Tax included",
   "orderBranch": "Branch",
   "orderPaidWith": "Paid with",
   "orderStampsEarned": "Stamps earned",
@@ -423,8 +411,7 @@
       }
     }
   },
-  "accountPaymentMethods": "Payment methods",
-  "accountNoCard": "No card saved",
+  "accountPaymentMethods": "How you pay",
   "accountFavouriteBranch": "Favourite branch",
   "accountOrderNotifications": "Order notifications",
   "accountOrderNotificationsHint": "When your drink is ready",
@@ -447,7 +434,7 @@
     }
   },
   "deleteLoseHistory": "Your order history and saved usual",
-  "deleteLoseCards": "Saved cards and profile details",
+  "deleteLoseCards": "Your name, phone number and birthday",
   "deletePurgeNote": "We delete your personal data within 30 days. Receipts we must keep for tax are stored without your name.",
   "deleteConfirmCheckbox": "I understand my stamps and rewards will be lost.",
   "deleteConfirm": "Delete my account",
@@ -547,7 +534,6 @@
   },
   "rewardsCoffeePass": "Coffee Pass",
   "rewardsCoffeePassBody": "One drink every day for one monthly price. Cancel any time.",
-  "rewardsSeeCoffeePass": "See the Coffee Pass",
   "rewardsHowItWorks": "How it works",
   "rewardsHowStamps": "1 stamp for every drink · {goal} stamps = 1 free drink",
   "@rewardsHowStamps": {
@@ -557,7 +543,7 @@
       }
     }
   },
-  "rewardsHowInvite": "Invite a friend: you both get 2 stamps",
+  "rewardsHowInvite": "Invite a friend: you both get 2 stamps after their first paid order",
   "posTitle": "Counter",
   "posSignedIn": "{name} · on shift",
   "@posSignedIn": {
@@ -702,5 +688,328 @@
   },
   "queueOnline": "Online",
   "staffOpenPos": "Counter POS",
-  "staffOpenQueue": "Bar queue"
+  "staffOpenQueue": "Bar queue",
+  "commonDone": "Done",
+  "commonSave": "Save",
+  "commonSaved": "Saved",
+  "commonLinkFailed": "We couldn't open that page.",
+  "errorBranchClosed": "This branch is closed right now. Pick another branch or come back when it opens.",
+  "errorTooManyOpenOrders": "Pick up your open orders before placing another one.",
+  "errorRewardUnavailable": "That reward was already used or has expired.",
+  "errorPaymentRequired": "Take payment before handing this over.",
+  "errorManagerPin": "That isn't a manager's PIN.",
+  "errorAlreadyClocked": "That person is already clocked in or out.",
+  "errorOpenOrder": "You have an order on the way. Pick it up first, then delete your account.",
+  "errorBadStatus": "This order already moved on. Check its status.",
+  "errorTooLate": "We can hold an order for up to 30 minutes.",
+  "signInStaffHint": "Team members: enter your 4-digit PIN instead.",
+  "signInInviteLabel": "Invite code",
+  "signInInviteHint": "Optional · from a friend, you both get 2 stamps",
+  "signInInvitePlaceholder": "ABC123",
+  "signInInviteError": "That invite code isn't right.",
+  "signInNameError": "Enter your name.",
+  "signInRateLimited": "Too many tries. Wait a while, then ask for a new code.",
+  "homeBranchClosed": "Closed right now",
+  "homeInbox": "Messages",
+  "homeInboxUnread": "{count, plural, =1{Messages, 1 new} other{Messages, {count} new}}",
+  "@homeInboxUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "inboxTitle": "Messages",
+  "inboxEmptyTitle": "No messages yet",
+  "inboxEmptyMessage": "We tell you here when your order is ready or a reward is waiting.",
+  "cartPayAtPickup": "Pay when you pick up",
+  "cartPayAtPickupHint": "Cash, card or QR at the counter",
+  "cartPlaceOrder": "Place order · {amount}",
+  "@cartPlaceOrder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartUseReward": "Use your free drink",
+  "cartRewardDiscount": "Free drink",
+  "cartSoldOut": "Sold out. Remove it to continue.",
+  "cartQtyOf": "{item}, quantity {count}",
+  "@cartQtyOf": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderDiscount": "Free drink",
+  "orderTip": "Tip",
+  "orderTax": "Tax",
+  "orderPayAtCounter": "Pay at the counter",
+  "orderToPay": "{amount} to pay at the counter",
+  "@orderToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPaidCash": "Cash",
+  "orderPaidCard": "Card",
+  "orderPaidQr": "QR pay",
+  "orderPaidReward": "Free drink",
+  "orderRefunded": "Refunded",
+  "orderNotCharged": "Not charged",
+  "orderCancelledRefunded": "This order was cancelled and your payment was refunded.",
+  "orderCancelledReason": "Reason: {reason}",
+  "@orderCancelledReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReadyBodyNoShelf": "Ask for it at the bar. Skip the queue and grab it.",
+  "ordersLoadOlder": "Show older orders",
+  "orderStatusReady": "ready",
+  "accountPayAtPickup": "At the counter, when you pick up",
+  "editProfileTitle": "Your details",
+  "helpTitle": "Help & support",
+  "helpCall": "Call {branch}",
+  "@helpCall": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "helpDirections": "Directions to {branch}",
+  "@helpDirections": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "helpMessageLabel": "Send us a message",
+  "helpMessageAbout": "About order {code}",
+  "@helpMessageAbout": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "helpMessageHint": "Tell us what happened",
+  "helpSend": "Send message",
+  "helpSent": "Thanks. The café has your message.",
+  "rewardsInviteTitle": "Your invite code",
+  "rewardsInviteCopy": "Copy invite code",
+  "rewardsInviteCopied": "Invite code copied",
+  "rewardsEmpty": "No rewards yet. Keep collecting stamps.",
+  "menuEmptyTitle": "The menu is being updated",
+  "menuEmptyMessage": "Check back in a little while.",
+  "posEditLine": "Edit {item}",
+  "@posEditLine": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "posRemoveLine": "Remove from order",
+  "posLineSave": "Update order",
+  "posDetails": "{name} · {place}",
+  "@posDetails": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "posTakeaway": "Takeaway",
+  "posDetailsTitle": "Name and table",
+  "posNameLabel": "Name on cup",
+  "posTableLabel": "Table",
+  "posTableHint": "Leave empty for takeaway",
+  "posUseReward": "Use free drink",
+  "posClearOrder": "Clear order",
+  "posFailed": "Not sent. {reason} Tap pay again; it will never be sent twice.",
+  "@posFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "queueOffline": "Offline · showing the last tickets we got",
+  "queueTakePayment": "Take {amount}",
+  "@queueTakePayment": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "queueTakePaymentBody": "Order {code} is not paid yet. How did they pay?",
+  "@queueTakePaymentBody": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "queueToPay": "To pay {amount}",
+  "@queueToPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "queuePaid": "Paid",
+  "queueLate": "Running {minutes} min late",
+  "@queueLate": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "queueCancel": "Cancel order",
+  "queueCancelTitle": "Cancel order {code}?",
+  "@queueCancelTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "queueCancelReason": "Reason",
+  "queueCancelReasonHint": "Shown to the customer",
+  "queueManagerPin": "Manager PIN",
+  "queueManagerPinHint": "Needed to refund a paid order",
+  "queueCancelConfirm": "Cancel order",
+  "queueCancelKeep": "Keep order",
+  "queueCancelRefund": "They paid {amount}. Give it back before you confirm.",
+  "@queueCancelRefund": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "queueSwitchBranch": "Switch branch",
+  "queueColumnEmpty": "Nothing here",
+  "queueLogOutTitle": "Log out of this tablet?",
+  "queueLogOutMessage": "You need your phone number and PIN to sign in again.",
+  "queueTicketTime": "Order {code}",
+  "@queueTicketTime": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "clockTitle": "Clock in or out",
+  "clockOpen": "Clock in or out",
+  "clockPin": "Your PIN",
+  "clockPinHint": "4 digits",
+  "clockIn": "Clock in",
+  "clockOut": "Clock out",
+  "clockPinError": "No one here has that PIN.",
+  "clockedIn": "{name} clocked in at {time}",
+  "@clockedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "clockedOut": "{name} clocked out at {time}",
+  "@clockedOut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftsTitle": "Your next shifts",
+  "shiftsEmpty": "No shifts published yet.",
+  "shiftTime": "{day} · {starts} to {ends}",
+  "@shiftTime": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "starts": {
+        "type": "String"
+      },
+      "ends": {
+        "type": "String"
+      }
+    }
+  },
+  "dayTitle": "Day close",
+  "dayOrders": "Orders",
+  "daySales": "Sales",
+  "dayTips": "Tips",
+  "dayRefunds": "Refunds",
+  "dayCash": "Cash in the drawer",
+  "dayCard": "Card",
+  "dayQr": "QR pay",
+  "dayOpenOrders": "{count, plural, =1{Finish or cancel 1 open order first.} other{Finish or cancel {count} open orders first.}}",
+  "@dayOpenOrders": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayCounted": "Cash counted",
+  "dayCountedHint": "Count the drawer, without the float",
+  "dayNote": "Note",
+  "dayNoteHint": "Optional · why the count differs",
+  "dayDifferenceNone": "The drawer matches.",
+  "dayDifferenceOver": "{amount} more than expected",
+  "@dayDifferenceOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayDifferenceShort": "{amount} less than expected",
+  "@dayDifferenceShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayClose": "Close the day",
+  "dayConfirmTitle": "Close the day?",
+  "dayConfirmMessage": "Today’s totals are saved for the owner and can’t be changed afterwards.",
+  "dayClosed": "Today is closed. Counted cash: {amount}.",
+  "@dayClosed": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "dayAmountError": "Enter an amount."
 }

@@ -3,15 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../core/auth/session_controller.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
 import '../../../core/widgets/app_back_button.dart';
 import '../../../core/widgets/brew_card.dart';
 import '../../../core/widgets/content_column.dart';
+import '../../../core/widgets/messages.dart';
 import '../../../core/widgets/pinned_action_bar.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/secondary_button.dart';
 import '../../../core/widgets/state_icon_tile.dart';
+import '../../cart/presentation/cart_controller.dart';
 import '../../rewards/presentation/rewards_providers.dart';
 import '../data/account_repository.dart';
 
@@ -31,7 +34,15 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
 
   Future<void> _delete() async {
     setState(() => _isDeleting = true);
-    await ref.read(accountRepositoryProvider).deleteAccount();
+    try {
+      await ref.read(accountRepositoryProvider).deleteAccount();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      setState(() => _isDeleting = false);
+      return showError(context, error);
+    }
+    if (!mounted) return;
+    ref.read(cartControllerProvider.notifier).clear();
     // Signing out sends the router back to the guest screens.
     await ref.read(sessionControllerProvider.notifier).signOut();
   }

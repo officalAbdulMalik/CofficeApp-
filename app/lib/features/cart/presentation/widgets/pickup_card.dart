@@ -54,9 +54,7 @@ class _PickupCardState extends ConsumerState<PickupCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.cartPickupAtBranch(
-                        '${branch.name} · ${branch.area}',
-                      ),
+                      l10n.cartPickupAtBranch(branch.fullName),
                       style: context.text.bodySmall,
                     ),
                     Text(summary, style: context.text.titleSmall),

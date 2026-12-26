@@ -1,5 +1,14 @@
-/// Picture shown for an item until the API serves real photos.
-enum ItemKind { hot, iced, tea, bakery }
+/// Picture shown for an item, and whether it earns stamps.
+enum ItemKind {
+  hot,
+  iced,
+  tea,
+  bakery,
+  beans;
+
+  /// Drinks earn a stamp each (section 6.7); food and beans don't.
+  bool get isDrink => this == hot || this == iced || this == tea;
+}
 
 /// One choice in an option group, e.g. "Oat" (+$0.60).
 final class OptionChoice {
@@ -17,6 +26,13 @@ final class OptionChoice {
   /// UI from [priceDeltaMinor].
   final String? detail;
   final int priceDeltaMinor;
+
+  /// Same choice even after the menu loads again.
+  @override
+  bool operator ==(Object other) => other is OptionChoice && other.id == id;
+
+  @override
+  int get hashCode => id.hashCode;
 }
 
 enum OptionGroupRole {
@@ -111,10 +127,21 @@ final class MenuItem {
 }
 
 final class Menu {
-  const Menu({required this.categories, required this.items});
+  const Menu({
+    required this.categories,
+    required this.items,
+    this.taxRateBp,
+    this.currency,
+  });
 
   final List<MenuCategory> categories;
   final List<MenuItem> items;
+
+  /// Tax the server adds, in basis points. Null falls back to brand.json.
+  final int? taxRateBp;
+
+  /// ISO code the prices are in.
+  final String? currency;
 
   MenuItem? itemById(int id) {
     for (final item in items) {
@@ -122,6 +149,12 @@ final class Menu {
     }
     return null;
   }
+
+  /// [id] while it is still on the menu, otherwise the first category. Only
+  /// for menus that have one.
+  String categoryOrFirst(String? id) => categories
+      .firstWhere((c) => c.id == id, orElse: () => categories.first)
+      .id;
 
   List<MenuItem> inCategory(String categoryId) =>
       items.where((i) => i.categoryId == categoryId).toList();

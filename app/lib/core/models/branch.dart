@@ -19,7 +19,27 @@ final class Branch {
     required this.isOpen,
     required this.waitMinutes,
     this.orderingMode = AppOrderingMode.on,
+    this.address,
+    this.phone,
+    this.mapUrl,
+    this.hours,
   });
+
+  factory Branch.fromJson(Map<String, Object?> json) => Branch(
+    id: json['id']! as int,
+    name: json['name']! as String,
+    area: json['area']! as String,
+    isOpen: json['is_open']! as bool,
+    waitMinutes: (json['wait_minutes'] as num?)?.round() ?? 0,
+    orderingMode: AppOrderingMode.values.firstWhere(
+      (mode) => mode.name == json['app_ordering_mode'],
+      orElse: () => AppOrderingMode.off,
+    ),
+    address: json['address'] as String?,
+    phone: json['phone'] as String?,
+    mapUrl: json['map_url'] as String?,
+    hours: json['hours'] as String?,
+  );
 
   final int id;
 
@@ -33,6 +53,17 @@ final class Branch {
   /// Current ready-in estimate for an ASAP order.
   final int waitMinutes;
   final AppOrderingMode orderingMode;
+  final String? address;
+  final String? phone;
+  final String? mapUrl;
+
+  /// Opening hours in one line, as the owner set them.
+  final String? hours;
+
+  /// "Ember · Saddar".
+  String get fullName => '$name · $area';
+
+  bool get isTakingAppOrders => isOpen && orderingMode != AppOrderingMode.off;
 
   Branch copyWith({int? waitMinutes, AppOrderingMode? orderingMode}) => Branch(
     id: id,
@@ -41,5 +72,9 @@ final class Branch {
     isOpen: isOpen,
     waitMinutes: waitMinutes ?? this.waitMinutes,
     orderingMode: orderingMode ?? this.orderingMode,
+    address: address,
+    phone: phone,
+    mapUrl: mapUrl,
+    hours: hours,
   );
 }

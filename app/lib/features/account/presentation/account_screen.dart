@@ -4,6 +4,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/session_controller.dart';
+import '../../../core/network/api_config.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/context_ext.dart';
@@ -12,11 +14,16 @@ import '../../../core/widgets/content_column.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
+import '../../../core/widgets/messages.dart';
+import '../../../core/widgets/open_link.dart';
 import '../../../core/widgets/secondary_button.dart';
+import '../../auth/presentation/session_actions.dart';
 import '../../branches/presentation/branch_providers.dart';
+import '../../branches/presentation/widgets/branch_picker_sheet.dart';
 import '../../rewards/presentation/rewards_providers.dart';
 import '../data/account_repository.dart';
 import '../domain/customer_profile.dart';
+import 'account_actions.dart';
 import 'account_providers.dart';
 import 'widgets/profile_card.dart';
 import 'widgets/settings_group.dart';
@@ -92,25 +99,42 @@ class _AccountBody extends ConsumerWidget {
 
   final CustomerProfile profile;
 
-  void _comingSoon(BuildContext context) => ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(SnackBar(content: Text(context.l10n.commonComingSoon)));
-
-  Future<void> _logOut(BuildContext context, WidgetRef ref) async {
+  Future<void> _logOut(BuildContext context) async {
     final l10n = context.l10n;
+    final container = ProviderScope.containerOf(context);
     final confirmed = await ConfirmSheet.show(
       context,
       title: l10n.accountLogOutTitle,
       message: l10n.accountLogOutMessage,
       confirmLabel: l10n.accountLogOut,
     );
-    if (!confirmed) return;
-    await ref.read(sessionControllerProvider.notifier).signOut();
+    if (confirmed) await logOut(container);
   }
 
-  Future<void> _setNotifications(WidgetRef ref, bool isOn) async {
-    await ref.read(accountRepositoryProvider).setOrderNotifications(isOn: isOn);
-    ref.invalidate(customerProfileProvider);
+  Future<void> _setNotifications(
+    BuildContext context,
+    WidgetRef ref,
+    bool isOn,
+  ) async {
+    try {
+      await ref.read(orderNotificationsProvider.notifier).save(isOn: isOn);
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
+    }
+  }
+
+  /// The branch every visit starts at, on this phone and any other.
+  Future<void> _pickBranch(BuildContext context, WidgetRef ref) async {
+    final picked = await BranchPickerSheet.show(context);
+    if (picked == null) return;
+    ref.read(selectedBranchIdProvider.notifier).select(picked);
+    try {
+      await ref
+          .read(accountRepositoryProvider)
+          .updateProfile(favouriteBranchId: picked);
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
+    }
   }
 
   @override
@@ -126,7 +150,10 @@ class _AccountBody extends ConsumerWidget {
         AppSpacing.lg.h,
       ),
       children: [
-        ProfileCard(profile: profile, onEdit: () => _comingSoon(context)),
+        ProfileCard(
+          profile: profile,
+          onEdit: () => context.pushNamed(AppRoutes.editProfile.name),
+        ),
         SizedBox(height: AppSpacing.smd.h),
         SettingsGroup(
           rows: [
@@ -142,22 +169,22 @@ class _AccountBody extends ConsumerWidget {
             ),
             SettingsRowData(
               title: l10n.accountPaymentMethods,
-              subtitle: profile.paymentLabel ?? l10n.accountNoCard,
-              onTap: () => _comingSoon(context),
+              subtitle: l10n.accountPayAtPickup,
+              trailing: const SizedBox.shrink(),
             ),
             SettingsRowData(
               title: l10n.accountFavouriteBranch,
-              subtitle: branch == null
-                  ? null
-                  : '${branch.name} · ${branch.area}',
-              onTap: () => context.goNamed(AppRoutes.home.name),
+              subtitle: branch?.fullName,
+              onTap: () => _pickBranch(context, ref),
             ),
             SettingsRowData(
               title: l10n.accountOrderNotifications,
               subtitle: l10n.accountOrderNotificationsHint,
               trailing: Switch(
-                value: profile.isOrderNotificationsOn,
-                onChanged: (v) => _setNotifications(ref, v),
+                value:
+                    ref.watch(orderNotificationsProvider) ??
+                    profile.isOrderNotificationsOn,
+                onChanged: (v) => _setNotifications(context, ref, v),
               ),
             ),
           ],
@@ -167,18 +194,18 @@ class _AccountBody extends ConsumerWidget {
           rows: [
             SettingsRowData(
               title: l10n.accountHelp,
-              onTap: () => _comingSoon(context),
+              onTap: () => context.pushNamed(AppRoutes.help.name),
             ),
             SettingsRowData(
               title: l10n.accountPrivacy,
-              onTap: () => _comingSoon(context),
+              onTap: () => openLink(context, ApiConfig.siteUri('/privacy')),
             ),
           ],
         ),
         SizedBox(height: AppSpacing.lg.h),
         SecondaryButton(
           label: l10n.accountLogOut,
-          onPressed: () => _logOut(context, ref),
+          onPressed: () => _logOut(context),
         ),
         SizedBox(height: AppSpacing.sm.h),
         Center(

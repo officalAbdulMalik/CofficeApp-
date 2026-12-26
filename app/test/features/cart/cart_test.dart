@@ -1,6 +1,6 @@
 import 'package:brewline_app/features/cart/domain/cart.dart';
-import 'package:brewline_app/features/menu/data/sample_menu.dart';
 import 'package:brewline_app/features/menu/domain/menu_item.dart';
+import '../../helpers/app_fakes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

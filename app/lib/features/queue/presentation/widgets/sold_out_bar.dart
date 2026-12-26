@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/context_ext.dart';
+import '../../../../core/widgets/messages.dart';
+import '../../../branches/presentation/branch_providers.dart';
 import '../../../menu/data/menu_repository.dart';
 import '../../../menu/domain/menu_item.dart';
 import '../../../menu/presentation/menu_providers.dart';
@@ -42,10 +45,25 @@ class SoldOutBar extends ConsumerWidget {
         ),
       ),
     );
-    if (picked != null) {
+    if (picked != null && context.mounted) {
+      await _setSoldOut(context, ref, picked, isSoldOut: true);
+    }
+  }
+
+  Future<void> _setSoldOut(
+    BuildContext context,
+    WidgetRef ref,
+    MenuItem item, {
+    required bool isSoldOut,
+  }) async {
+    final branchId = ref.read(currentBranchIdProvider).value;
+    if (branchId == null) return;
+    try {
       await ref
           .read(menuRepositoryProvider)
-          .setSoldOut(picked.id, isSoldOut: true);
+          .setSoldOut(item.id, branchId: branchId, isSoldOut: isSoldOut);
+    } on ApiException catch (error) {
+      if (context.mounted) showError(context, error);
     }
   }
 
@@ -68,9 +86,7 @@ class SoldOutBar extends ConsumerWidget {
             backgroundColor: c.dangerSoft,
             labelStyle: context.text.labelMedium?.copyWith(color: c.danger),
             deleteIconColor: c.danger,
-            onDeleted: () => ref
-                .read(menuRepositoryProvider)
-                .setSoldOut(item.id, isSoldOut: false),
+            onDeleted: () => _setSoldOut(context, ref, item, isSoldOut: false),
             deleteButtonTooltipMessage: l10n.queueBackInStock(item.name),
           ),
         ActionChip(

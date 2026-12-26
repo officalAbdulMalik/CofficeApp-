@@ -12,6 +12,7 @@ import '../../../core/widgets/error_state.dart';
 import '../../../core/widgets/loading_skeleton.dart';
 import '../../menu/presentation/menu_providers.dart';
 import '../../menu/presentation/widgets/menu_item_row.dart';
+import '../../notifications/presentation/widgets/inbox_button.dart';
 import '../../orders/presentation/order_providers.dart';
 import 'widgets/branch_card.dart';
 import 'widgets/stamps_card.dart';
@@ -29,12 +30,13 @@ class HomeScreen extends ConsumerWidget {
     final usual = ref.watch(usualOrderProvider);
     final hour = DateTime.now().hour;
     final name = session?.displayName;
+    final hasName = name != null && name.isNotEmpty;
     final period = switch (hour) {
       < 12 => 'morning',
       < 17 => 'afternoon',
       _ => 'evening',
     };
-    final greeting = name == null
+    final greeting = !hasName
         ? l10n.homeGreetingGuest(period)
         : l10n.homeGreeting(period, name);
 
@@ -50,11 +52,18 @@ class HomeScreen extends ConsumerWidget {
               AppSpacing.lg.h,
             ),
             children: [
-              Text(
-                greeting,
-                style: context.text.bodyMedium?.copyWith(
-                  color: context.colors.inkMuted,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      greeting,
+                      style: context.text.bodyMedium?.copyWith(
+                        color: context.colors.inkMuted,
+                      ),
+                    ),
+                  ),
+                  if (session != null) const InboxButton(),
+                ],
               ),
               Semantics(
                 header: true,
@@ -123,7 +132,7 @@ class _PopularList extends ConsumerWidget {
             ),
         ],
       ),
-      AsyncError() => ErrorState(onRetry: () => ref.invalidate(menuProvider)),
+      AsyncError() => ErrorState(onRetry: () => reloadMenu(ref)),
       _ => const LoadingSkeleton(itemCount: _count),
     };
   }

@@ -1,97 +1,75 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/session_controller.dart';
-import '../../../core/models/branch.dart';
-import '../../account/data/account_repository.dart';
+import '../../../core/network/idempotency_key.dart';
 import '../../branches/presentation/branch_providers.dart';
 import '../../orders/data/order_repository.dart';
 import '../../orders/domain/order.dart';
 import '../data/slot_repository.dart';
+import '../domain/order_lines.dart';
 import '../domain/pickup.dart';
 import 'cart_controller.dart';
 
-final pickupSlotsProvider = FutureProvider.autoDispose<List<PickupSlot>>((ref) {
-  final branchId = ref.watch(selectedBranchIdProvider);
-  return ref
-      .watch(slotRepositoryProvider)
-      .fetchSlots(branchId: branchId, now: DateTime.now());
+final pickupSlotsProvider = FutureProvider.autoDispose<List<PickupSlot>>((
+  ref,
+) async {
+  final branchId = ref.watch(currentBranchIdProvider).value;
+  if (branchId == null) return const [];
+  return ref.watch(slotRepositoryProvider).fetchSlots(branchId);
 });
 
-final checkoutControllerProvider =
-    NotifierProvider.autoDispose<CheckoutController, bool>(
-      CheckoutController.new,
-    );
+final checkoutControllerProvider = NotifierProvider<CheckoutController, bool>(
+  CheckoutController.new,
+);
 
-/// Places the cart as an app order. State is true while paying.
+/// Places the cart as an app order, paid at the counter on pickup. State is
+/// true while sending.
 class CheckoutController extends Notifier<bool> {
-  /// Kept across retries so a repeated tap never creates a second order
-  /// (section 6.10); cleared once an order is placed.
-  String? _idempotencyKey;
-
-  static const busyDelay = Duration(minutes: 10);
+  final _key = IdempotencyKey();
 
   @override
   bool build() => false;
 
-  /// Returns the new order, or null when nothing could be placed.
-  Future<Order?> placeOrder(PickupChoice pickup) async {
+  /// Returns the new order, or null when there is nothing to place. Throws
+  /// an `ApiException` when the café can't take it. [rewardId] is spent only
+  /// when the cart uses a reward.
+  Future<Order?> placeOrder(PickupChoice pickup, {int? rewardId}) async {
     final cart = ref.read(cartControllerProvider);
     final branch = ref.read(selectedBranchProvider);
     final session = ref.read(sessionControllerProvider);
     if (state || cart.isEmpty || branch == null || session == null) {
       return null;
     }
-    if (branch.orderingMode == AppOrderingMode.off) return null;
+    final pickupAt = switch (pickup) {
+      PickupAt(:final slot) => slot.start,
+      PickupAsap() => null,
+    };
 
     state = true;
     try {
-      final profile = await ref.read(accountRepositoryProvider).fetchProfile();
-      final key = _idempotencyKey ??= _newKey();
       final order = await ref
           .read(orderRepositoryProvider)
           .placeOrder(
             OrderDraft(
+              branchId: branch.id,
+              branchName: branch.fullName,
               customerName: session.displayName,
               customerId: session.userId,
               channel: OrderChannel.app,
-              branchName: '${branch.name} · ${branch.area}',
+              pickupAt: pickupAt,
+              rewardId: cart.hasReward ? rewardId : null,
               taxMinor: cart.taxMinor,
-              pickupAt: _pickupAt(pickup, branch),
-              paymentLabel: profile.paymentLabel,
-              lines: [
-                for (final line in cart.lines)
-                  OrderLine(
-                    itemId: line.itemId,
-                    name: line.itemName,
-                    choiceNames: [for (final c in line.choices) c.name],
-                    qty: line.qty,
-                    unitPriceMinor: line.unitPriceMinor,
-                    isDrink: line.isDrink,
-                  ),
-              ],
+              lines: cart.toOrderLines(),
             ),
-            idempotencyKey: key,
+            idempotencyKey: _key.forOrder(
+              '${session.userId}|${branch.id}|$pickupAt|${cart.signature}|$rewardId',
+            ),
           );
-      _idempotencyKey = null;
+      _key.clear();
       ref.read(cartControllerProvider.notifier).clear();
       return order;
     } finally {
-      if (ref.mounted) state = false;
+      state = false;
     }
   }
-
-  static DateTime _pickupAt(PickupChoice pickup, Branch branch) {
-    final base = switch (pickup) {
-      PickupAt(:final slot) => slot.start,
-      PickupAsap() => DateTime.now().add(Duration(minutes: branch.waitMinutes)),
-    };
-    return branch.orderingMode == AppOrderingMode.busy
-        ? base.add(busyDelay)
-        : base;
-  }
-
-  static String _newKey() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${Random().nextInt(1 << 32)}';
 }
