@@ -163,7 +163,7 @@ function openCart() {
         : b.app_ordering_mode === 'off' ? `App orders at ${b.area} are paused. Back soon!`
           : lines.some((r) => !r || r.item.sold_out) ? 'Remove the sold out items to continue.' : null;
       const button = el('button', { class: 'btn btn-primary', type: 'submit', disabled: Boolean(blocked) }, isSignedIn() ? `Place order · ${money(subtotal - discount + tax)}` : 'Sign in to order');
-      const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: b.timezone });
       const choice = (name, value, current, label, isOff, onpick) => el(
         'label', { class: 'choice' },
         el('input', { type: 'radio', name, value, checked: value === current, disabled: isOff, onchange: () => onpick(value) }), el('span', { class: 'num' }, label),

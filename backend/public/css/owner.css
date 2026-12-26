@@ -162,3 +162,5 @@ dialog::backdrop { background: rgb(31 26 23 / .5); }
   .row-2 { grid-template-columns: 1fr; }
   .page-head h1 { font-size: 28px; }
 }
+
+table.data td.num { white-space: nowrap; }

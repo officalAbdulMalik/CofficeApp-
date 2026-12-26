@@ -106,7 +106,7 @@ export function apiRouter(ctx) {
     const branches = await listBranches(ctx);
     res.json({
       branches: branches.map((b) => ({
-        id: b.id, name: b.name, area: b.area, address: b.address, phone: b.phone, map_url: b.mapUrl,
+        id: b.id, name: b.name, area: b.area, address: b.address, phone: b.phone, map_url: b.mapUrl, timezone: b.timezone,
         is_open: b.isOpen, closes_at: b.closesAt, hours: b.hoursSummary, wait_minutes: b.waitMinutes, app_ordering_mode: b.orderingMode,
       })),
     });
