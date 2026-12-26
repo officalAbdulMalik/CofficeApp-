@@ -42,10 +42,12 @@ final class _Live<T> {
   T value;
   final _changes = StreamController<T>.broadcast();
 
-  Stream<T> watch() async* {
-    yield value;
-    yield* _changes.stream;
-  }
+  Stream<T> watch() => Stream.multi((listener) {
+    final sub = _changes.stream.listen(listener.add);
+    listener
+      ..onCancel = sub.cancel
+      ..add(value);
+  });
 
   void set(T next) {
     value = next;

@@ -13,10 +13,9 @@ DioException _response(int status, [Object? data]) => DioException.badResponse(
   response: Response(requestOptions: _options, statusCode: status, data: data),
 );
 
-Map<String, Object?> _envelope(String code, [Map<String, Object?>? fields]) =>
-    {
-      'error': {'code': code, 'message': 'server text', 'fields': ?fields},
-    };
+Map<String, Object?> _envelope(String code, [Map<String, Object?>? fields]) => {
+  'error': {'code': code, 'message': 'server text', 'fields': ?fields},
+};
 
 void main() {
   group('ApiException.fromDio', () {
@@ -29,7 +28,9 @@ void main() {
         DioExceptionType.connectionError,
       ]) {
         expect(
-          ApiException.fromDio(DioException(requestOptions: _options, type: type)),
+          ApiException.fromDio(
+            DioException(requestOptions: _options, type: type),
+          ),
           isA<NetworkException>(),
         );
       }
@@ -37,10 +38,9 @@ void main() {
 
     test('cancel maps to RequestCancelledException', () {
       expect(
-        ApiException.fromDio(DioException.requestCancelled(
-          requestOptions: _options,
-          reason: null,
-        )),
+        ApiException.fromDio(
+          DioException.requestCancelled(requestOptions: _options, reason: null),
+        ),
         isA<RequestCancelledException>(),
       );
     });
@@ -70,7 +70,12 @@ void main() {
 
     test('sold out carries the item ids', () {
       final error = ApiException.fromDio(
-        _response(409, _envelope('SOLD_OUT', {'item_ids': [3, 9]})),
+        _response(
+          409,
+          _envelope('SOLD_OUT', {
+            'item_ids': [3, 9],
+          }),
+        ),
       );
       expect(error, isA<SoldOutException>());
       expect((error as SoldOutException).itemIds, [3, 9]);
@@ -94,7 +99,10 @@ void main() {
     });
 
     test('unknown codes fall back to the HTTP status', () {
-      expect(ApiException.fromDio(_response(401)), isA<UnauthorizedException>());
+      expect(
+        ApiException.fromDio(_response(401)),
+        isA<UnauthorizedException>(),
+      );
       expect(ApiException.fromDio(_response(403)), isA<ForbiddenException>());
       expect(ApiException.fromDio(_response(404)), isA<NotFoundException>());
       expect(ApiException.fromDio(_response(422)), isA<ValidationException>());

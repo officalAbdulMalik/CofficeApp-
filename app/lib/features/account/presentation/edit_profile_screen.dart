@@ -91,6 +91,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
       return showError(context, error);
     }
     if (!mounted) return;
+    setState(() => _isSaving = false);
     ref.invalidate(customerProfileProvider);
     showMessage(context, context.l10n.commonSaved);
     await Navigator.maybePop(context);

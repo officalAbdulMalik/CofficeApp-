@@ -44,6 +44,8 @@ Future<ProviderContainer> pumpScreen(
   SampleBranchRepository? branches,
 }) async {
   final container = ProviderContainer(
+    // As in main.dart: a failure is shown, not retried behind the screen.
+    retry: (_, _) => null,
     overrides: [
       ...appOverrides(
         session: session,
@@ -62,7 +64,8 @@ Future<ProviderContainer> pumpScreen(
   final isStaff = shell == AppShell.staff;
   await pumpBrew(
     tester,
-    UncontrolledProviderScope(container: container, child: screen),
+    screen,
+    wrap: (app) => UncontrolledProviderScope(container: container, child: app),
     size: size ?? (isStaff ? const Size(1180, 820) : const Size(390, 844)),
     textScale: textScale,
     theme: theme ?? (isStaff ? AppThemeId.barDark : AppThemeId.light),

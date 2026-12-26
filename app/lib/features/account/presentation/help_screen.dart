@@ -55,6 +55,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
       return showError(context, error);
     }
     if (!mounted) return;
+    setState(() => _isSending = false);
     showMessage(context, context.l10n.helpSent);
     await Navigator.maybePop(context);
   }

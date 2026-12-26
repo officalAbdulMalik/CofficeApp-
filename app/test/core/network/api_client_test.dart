@@ -82,9 +82,7 @@ void main() {
     });
 
     test('gives up after three retries', () async {
-      final adapter = FakeHttpAdapter(
-        List.filled(4, const FakeReply(502)),
-      );
+      final adapter = FakeHttpAdapter(List.filled(4, const FakeReply(502)));
       await expectLater(
         client(adapter).get<Object?>('/menu'),
         throwsA(isA<DioException>()),

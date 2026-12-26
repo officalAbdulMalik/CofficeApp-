@@ -32,7 +32,8 @@ Future<void> loadAppFonts() async {
   _fontsLoaded = true;
 }
 
-/// Pumps [child] inside the real theme, l10n and ScreenUtil setup.
+/// Pumps [child] inside the real theme, l10n and ScreenUtil setup. [wrap]
+/// goes above the navigator, so sheets and dialogs see it too.
 Future<void> pumpBrew(
   WidgetTester tester,
   Widget child, {
@@ -41,36 +42,36 @@ Future<void> pumpBrew(
   double textScale = 1,
   AppShell shell = AppShell.customer,
   bool wrapInScaffold = true,
+  Widget Function(Widget app)? wrap,
 }) async {
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = size;
   addTearDown(tester.view.reset);
 
-  await tester.pumpWidget(
-    ScreenUtilInit(
-      designSize: AppConfig.designSizeFor(shell, size),
-      minTextAdapt: true,
-      builder: (context, _) => MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.build(AppPalettes.of(theme)),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        builder: (context, app) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(textScale)),
-          child: app!,
-        ),
-        home: wrapInScaffold ? Scaffold(body: child) : child,
+  final app = ScreenUtilInit(
+    designSize: AppConfig.designSizeFor(shell, size),
+    minTextAdapt: true,
+    builder: (context, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.build(AppPalettes.of(theme)),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (context, app) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: app!,
       ),
+      home: wrapInScaffold ? Scaffold(body: child) : child,
     ),
   );
+  await tester.pumpWidget(wrap?.call(app) ?? app);
   await tester.pump();
 }
 

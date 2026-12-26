@@ -85,5 +85,6 @@ ProviderContainer appContainer({
   Session? session,
   SampleOrderRepository? orders,
 }) => ProviderContainer(
+  retry: (_, _) => null,
   overrides: appOverrides(session: session, orders: orders),
 );

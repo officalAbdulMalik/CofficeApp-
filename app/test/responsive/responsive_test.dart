@@ -3,6 +3,10 @@ import 'package:brewline_app/core/config/app_config.dart';
 import 'package:brewline_app/core/theme/app_palettes.dart';
 import 'package:brewline_app/features/account/presentation/account_screen.dart';
 import 'package:brewline_app/features/account/presentation/delete_account_screen.dart';
+import 'package:brewline_app/features/account/presentation/edit_profile_screen.dart';
+import 'package:brewline_app/features/account/presentation/help_screen.dart';
+import 'package:brewline_app/features/day_close/presentation/day_close_screen.dart';
+import 'package:brewline_app/features/notifications/presentation/inbox_screen.dart';
 import 'package:brewline_app/features/auth/presentation/sign_in_screen.dart';
 import 'package:brewline_app/features/cart/presentation/cart_screen.dart';
 import 'package:brewline_app/features/design_gallery/presentation/design_gallery_screen.dart';
@@ -79,6 +83,9 @@ final screens = <String, ScreenSpec>{
   'OrderReceipt': ScreenSpec(() => const OrderReceiptScreen(orderId: 209)),
   'Rewards': ScreenSpec(() => const RewardsScreen()),
   'Account': ScreenSpec(() => const AccountScreen()),
+  'EditProfile': ScreenSpec(() => const EditProfileScreen()),
+  'Help': ScreenSpec(() => const HelpScreen(orderId: 214)),
+  'Inbox': ScreenSpec(() => const InboxScreen()),
   'DeleteAccount': ScreenSpec(() => const DeleteAccountScreen()),
   'Queue': ScreenSpec(
     () => const QueueScreen(),
@@ -88,6 +95,12 @@ final screens = <String, ScreenSpec>{
   ),
   'Pos': ScreenSpec(
     () => const PosScreen(),
+    session: nida,
+    shell: AppShell.staff,
+    themes: const [AppThemeId.barDark],
+  ),
+  'DayClose': ScreenSpec(
+    () => const DayCloseScreen(),
     session: nida,
     shell: AppShell.staff,
     themes: const [AppThemeId.barDark],

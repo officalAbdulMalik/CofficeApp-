@@ -51,4 +51,7 @@ abstract final class AppSizes {
   /// Never let a scaled size shrink below the accessible tap area.
   static double atLeastTouchTarget(double scaled) =>
       math.max(scaled, touchTarget);
+
+  /// Space under a snack bar, so it never covers a screen's pinned button.
+  static const double snackBarClearance = 88;
 }

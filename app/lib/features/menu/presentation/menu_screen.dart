@@ -46,7 +46,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
   @override
   Widget build(BuildContext context) {
     final menu = ref.watch(menuProvider);
-    final branch = ref.watch(selectedBranchProvider);
     final l10n = context.l10n;
     return Scaffold(
       body: SafeArea(
@@ -73,17 +72,6 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       ),
                     ),
                     SizedBox(height: AppSpacing.smd.h),
-                    if (branch != null) ...[
-                      Text(
-                        '${branch.fullName} · ${branch.statusText(l10n)}',
-                        style: context.text.bodySmall?.copyWith(
-                          color: branch.isTakingAppOrders
-                              ? null
-                              : context.colors.danger,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.sm.h),
-                    ],
                     TextField(
                       controller: _search,
                       textInputAction: TextInputAction.search,
@@ -162,25 +150,57 @@ class _MenuBody extends StatelessWidget {
                   title: context.l10n.menuNoResults,
                   message: context.l10n.menuNoResultsHint,
                 )
-              : ListView.separated(
-                  padding: EdgeInsets.fromLTRB(
-                    AppSpacing.screen.w,
-                    AppSpacing.sm.h,
-                    AppSpacing.screen.w,
-                    AppSpacing.lg.h,
-                  ),
-                  itemCount: items.length,
-                  separatorBuilder: (_, _) => const Divider(),
-                  itemBuilder: (context, i) => MenuItemRow(
-                    item: items[i],
-                    onTap: () => context.pushNamed(
-                      AppRoutes.menuItem.name,
-                      pathParameters: {'itemId': '${items[i].id}'},
+              : CustomScrollView(
+                  slivers: [
+                    const SliverToBoxAdapter(child: _BranchLine()),
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.screen.w,
+                        AppSpacing.sm.h,
+                        AppSpacing.screen.w,
+                        AppSpacing.lg.h,
+                      ),
+                      sliver: SliverList.separated(
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const Divider(),
+                        itemBuilder: (context, i) => MenuItemRow(
+                          item: items[i],
+                          onTap: () => context.pushNamed(
+                            AppRoutes.menuItem.name,
+                            pathParameters: {'itemId': '${items[i].id}'},
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
         ),
       ],
+    );
+  }
+}
+
+/// Which branch this menu is for, and whether it takes orders right now.
+class _BranchLine extends ConsumerWidget {
+  const _BranchLine();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final branch = ref.watch(selectedBranchProvider);
+    if (branch == null) return const SizedBox.shrink();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.screen.w,
+        AppSpacing.smd.h,
+        AppSpacing.screen.w,
+        0,
+      ),
+      child: Text(
+        '${branch.fullName} · ${branch.statusText(context.l10n)}',
+        style: context.text.bodySmall?.copyWith(
+          color: branch.isTakingAppOrders ? null : context.colors.danger,
+        ),
+      ),
     );
   }
 }
