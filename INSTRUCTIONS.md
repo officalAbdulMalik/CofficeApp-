@@ -75,8 +75,8 @@ Decided by the owner on 2026-12-11, replacing Laravel. One Node.js 22 project in
 Earlier choice: Laravel 11, for cheap PHP hosting.
 Rejected: Supabase/Firebase as primary backend (vendor lock-in and per-buyer cloud setup make resale harder). Supabase may be offered later as an alternative adapter.
 
-**ADR-003 — Real-time via WebSockets from the Node.js backend** (library picked in Phase 2).
-Order status and queue updates are pushed over WebSockets. Clients fall back to polling every 5 s when the socket is down.
+**ADR-003 — Real-time via WebSockets from the Node.js backend** (`ws` library).
+The socket says what changed and clients fetch it through the API. Clients fall back to polling every 5 s when the socket is down.
 
 **ADR-004 — Flutter state management: Riverpod 2+ (`Notifier` / `AsyncNotifier`).**
 Reason: testable, no BuildContext coupling, good for async/stream data. No Bloc, no GetX, no `StateNotifier`, no `ChangeNotifier`. Full rules in §14.3.
@@ -224,26 +224,40 @@ settings(key, value)                                   -- brand + feature flags
 ## 7. API (REST, `/api/v1`, JSON, bearer tokens)
 
 ```
+GET    /health
 POST   /auth/otp/request          {phone}
-POST   /auth/otp/verify           {phone, code} → {token, user, is_new}
-PATCH  /me                        {name, birthday}
+POST   /auth/otp/verify           {phone, code} → {token, user, is_new}   (staff send their PIN as code)
+POST   /auth/logout
+GET    /me
+PATCH  /me                        {name, birthday, favourite_branch_id, order_notifications, invite_code}
 DELETE /me                        {confirm:true}
-GET    /branches                  → open state, wait minutes, app_ordering_mode
-GET    /menu?branch_id=           → categories, items, modifiers, sold_out
+GET    /me/rewards                → stamps, rewards, invite code
+GET    /me/notifications
+POST   /me/notifications/read
+POST   /me/support                {message, order_id}
+GET    /me/subscriptions          POST to start one, DELETE /me/subscriptions/{id} to stop
+GET    /branches                  → open state, hours, wait minutes, app_ordering_mode
+GET    /menu?branch_id=&channel=  → currency, tax, categories, items, modifiers, sold_out
 GET    /slots?branch_id=          → [{start, full}]
 POST   /orders                    (Idempotency-Key) → order
-GET    /orders?status=active|past
+GET    /orders?status=active|past&page=
 GET    /orders/{id}
-GET    /me/rewards                → stamps, rewards, coffee pass
-POST   /payments/intent           {order_id} → gateway payload
+POST   /orders/{id}/late          moves pickup 10 minutes
+POST   /payments/intent           {order_id} → gateway payload   (not built; needs a payment provider)
 
 # staff (role: staff+)
 GET    /staff/queue?branch_id=
-POST   /staff/orders              (counter / table)
-POST   /staff/orders/{id}/status  {status}
-POST   /staff/branch/mode         {mode: on|busy|off}
-POST   /staff/items/{id}/sold-out {sold_out}
-POST   /staff/clock               {type: in|out}
+POST   /staff/orders              (counter / table, Idempotency-Key)
+POST   /staff/orders/{id}/status  {status, payment_method, reason, manager_pin}
+POST   /staff/branch/mode         {branch_id, mode: on|busy|off}
+POST   /staff/items/{id}/sold-out {branch_id, sold_out}
+GET    /staff/members?phone=
+POST   /staff/clock               {branch_id, type: in|out, pin}
+GET    /staff/shifts
+GET    /staff/day?branch_id=
+POST   /staff/day/close           {branch_id, counted_cash, note}
+
+WS     /realtime                  send {token, branch_id}; receives {changed: orders|menu|branches|notifications|shifts}
 ```
 
 Errors use one envelope: `{ "error": { "code": "SLOT_FULL", "message": "…", "fields": {} } }`.
@@ -528,7 +542,7 @@ final orderRepositoryProvider = Provider<OrderRepository>((ref) => ApiOrderRepos
 - Add a package only when it solves a real current need. Prefer the Flutter SDK, then well-maintained `pub.dev` packages (verified publisher, recent releases).
 - Pin with caret versions (`^x.y.z`) and commit `pubspec.lock`.
 - Wrap third-party SDKs (payments, push, printers, analytics) behind interfaces in `app/lib/core` so they can be swapped and mocked (ADR-010).
-- Approved list: `flutter_riverpod`, `riverpod_annotation`, `go_router`, `dio`, `freezed`, `json_serializable`, `flutter_screenutil`, `intl`, `drift` (staff), `firebase_messaging`, `mocktail`. Anything else: ask first.
+- Approved list: `flutter_riverpod`, `riverpod_annotation`, `go_router`, `dio`, `freezed`, `json_serializable`, `flutter_screenutil`, `intl`, `drift` (staff), `firebase_messaging`, `mocktail`, `shared_preferences`, `flutter_secure_storage`, `url_launcher`. Backend: `express`, `ejs`, `mysql2`, `ws`, `supertest`. Anything else: ask first.
 
 ### 14.13 Git workflow
 

@@ -38,7 +38,7 @@ android {
     }
 
     signingConfigs {
-        if (!keyProperties.isEmpty) {
+        if (!keyProperties.isEmpty()) {
             create("release") {
                 storeFile = rootProject.file(keyProperties.getProperty("storeFile"))
                 storePassword = keyProperties.getProperty("storePassword")

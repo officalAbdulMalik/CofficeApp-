@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createDb } from './pool.js';
 
 const folder = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../migrations');
 
@@ -19,4 +20,18 @@ export async function migrate(db) {
     ran.push(file);
   }
   return ran;
+}
+
+// npm run migrate: for deploys that update tables before starting the new version.
+if (import.meta.filename === process.argv[1]) {
+  const db = createDb();
+  try {
+    const ran = await migrate(db);
+    console.log(ran.length ? `Applied ${ran.join(', ')}` : 'Already up to date.');
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  } finally {
+    await db.close();
+  }
 }
