@@ -2,27 +2,53 @@
 <div class="page-head">
   <div>
     <h1>Close the day</h1>
-    <p><%= branch.name %> <%= branch.area %> · day report and cash count</p>
+    <p><%= branch.name %> <%= branch.area %> · <%= report.date %></p>
   </div>
   <a class="btn btn-secondary" href="<%= withBranch('/owner') %>">Back to Today</a>
 </div>
 <div class="grid grid-2-even">
   <section class="card panel">
     <h2>Day report</h2>
-    <% stats.forEach((s) => { %>
-      <div class="kv"><span><%= s.label %></span><strong class="num"><%= s.money ? money(s.value) : (s.valueBp !== undefined ? pct(s.valueBp) : s.value) %></strong></div>
-    <% }) %>
-    <div class="kv"><span>Open items on To do</span><strong class="num"><%= todos.length %></strong></div>
+    <div class="kv"><span>Sales</span><strong class="num"><%= money(report.sales) %></strong></div>
+    <div class="kv"><span>Orders</span><strong class="num"><%= report.orders %></strong></div>
+    <div class="kv"><span>Profit margin</span><strong class="num"><%= pct(report.marginBp) %></strong></div>
+    <div class="kv"><span>Tax in sales</span><strong class="num"><%= money(report.tax) %></strong></div>
+    <div class="kv"><span>Tips</span><strong class="num"><%= money(report.tips) %></strong></div>
+    <div class="kv"><span>Refunds</span><strong class="num"><%= money(report.refunds) %></strong></div>
+    <h2 style="margin-top: var(--s-md)">Money taken</h2>
+    <div class="kv"><span>Cash</span><strong class="num"><%= money(report.cash) %></strong></div>
+    <div class="kv"><span>Card</span><strong class="num"><%= money(report.card) %></strong></div>
+    <div class="kv"><span>QR</span><strong class="num"><%= money(report.qr) %></strong></div>
   </section>
   <section class="card panel">
     <h2>Cash count</h2>
-    <form class="compose" method="get" action="<%= withBranch('/owner') %>">
-      <input type="hidden" name="branch" value="<%= branch.id %>">
-      <div class="field"><label for="cash">Cash in drawer</label><input id="cash" name="cash" inputmode="decimal" placeholder="0.00"></div>
-      <div class="field"><label for="note">Note (optional)</label><textarea id="note" name="note" placeholder="Anything the morning team should know"></textarea></div>
-      <p class="muted" style="font-size: 13px">Saving the count arrives with the API. This screen shows the layout only.</p>
-      <button class="btn btn-primary" type="submit">Close the day</button>
-    </form>
+    <% if (report.closed) { const diff = report.closed.counted_cash - report.closed.expected_cash; %>
+      <p class="callout good">Closed by <%= report.closed.closed_by_name %>.</p>
+      <div class="kv"><span>Expected</span><strong class="num"><%= money(report.closed.expected_cash) %></strong></div>
+      <div class="kv"><span>Counted</span><strong class="num"><%= money(report.closed.counted_cash) %></strong></div>
+      <div class="kv total"><span>Difference</span><span class="num <%= diff === 0 ? 'up' : 'down' %>"><%= diff === 0 ? 'None' : (diff > 0 ? '+' : '−') + money(Math.abs(diff)) %></span></div>
+      <% if (report.closed.note) { %><p class="muted"><%= report.closed.note %></p><% } %>
+    <% } else { %>
+      <% if (report.openOrders > 0) { %><p class="callout bad" style="margin-bottom: var(--s-md)"><%= report.openOrders %> order<%= report.openOrders === 1 ? ' is' : 's are' %> still open. Finish or cancel <%= report.openOrders === 1 ? 'it' : 'them' %> before closing.</p><% } %>
+      <form class="compose" method="post" action="<%= withBranch('/owner/close-day') %>">
+        <div class="kv"><span>Expected in the drawer from today’s sales</span><strong class="num"><%= money(report.cash) %></strong></div>
+        <div class="field"><label for="cash">Cash counted, without the starting float</label><input id="cash" name="cash" inputmode="decimal" required></div>
+        <div class="field"><label for="note">Note (optional)</label><textarea id="note" name="note" maxlength="400" placeholder="Anything the morning team should know"></textarea></div>
+        <button class="btn btn-primary" type="submit"<%= report.openOrders > 0 ? ' disabled' : '' %>>Close the day</button>
+      </form>
+    <% } %>
   </section>
 </div>
+<% if (past.length > 0) { %>
+<section class="card panel" style="margin-top: var(--s-md)">
+  <h2>Earlier days</h2>
+  <div class="table-wrap"><table class="data">
+    <thead><tr><th>Day</th><th class="r">Expected cash</th><th class="r">Counted</th><th class="r">Difference</th><th>Closed by</th><th>Note</th></tr></thead>
+    <tbody><% past.forEach((p) => { const diff = p.counted_cash - p.expected_cash; %>
+      <tr><td><%= p.close_date %></td><td class="r num"><%= money(p.expected_cash) %></td><td class="r num"><%= money(p.counted_cash) %></td>
+      <td class="r num"><%= diff === 0 ? 'None' : (diff > 0 ? '+' : '−') + money(Math.abs(diff)) %></td><td><%= p.by_name %></td><td><%= p.note %></td></tr>
+    <% }) %></tbody>
+  </table></div>
+</section>
+<% } %>
 <%- include('../partials/owner-foot') %>

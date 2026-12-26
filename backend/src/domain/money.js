@@ -11,8 +11,12 @@ export function formatMoney(minor, currency) {
     currency,
     currencyDisplay: 'narrowSymbol',
   });
-  const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
-  return format.format(minor / 10 ** digits);
+  return format.format(minor / 10 ** currencyDigits(currency));
+}
+
+/** Decimals a currency shows: 2 for USD, 0 for PKR. */
+export function currencyDigits(currency) {
+  return new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
 }
 
 /** Basis points → percent: 7000 → "70%", 6979 → "69.8%". */

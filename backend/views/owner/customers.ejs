@@ -1,7 +1,8 @@
 <%- include('../partials/owner-head') %>
 <%
-  const channels = [['push', 'Push'], ['whatsapp', 'WhatsApp'], ['sms', 'SMS'], ['email', 'Email']];
-  const d = draft ?? { segment: segments[1], channel: 'whatsapp', message: '', offer: 'Free extra shot', expiry: '', sendAt: '' };
+  const d = { segment: 'slipping', channel: 'push', message: '', offer: 'none', expiry: '', sendAt: '', ...(draft ?? {}) };
+  const states = { scheduled: ['Scheduled', 'pill-warn'], sending: ['Sending', 'pill-warn'], sent: ['Sent', 'pill-ok'], cancelled: ['Cancelled', 'pill-plain'] };
+  const missing = channels.filter((c) => !c.isReady).map((c) => c.name);
 %>
 <div class="page-head">
   <div>
@@ -16,7 +17,6 @@
       <div class="count num"><%= s.count %></div>
       <strong><%= s.name %></strong>
       <span><%= s.rule %></span>
-      <span style="margin-top: 6px"><%= s.trend %></span>
     </div>
   <% }) %>
 </div>
@@ -24,59 +24,82 @@
 <div class="grid grid-2">
   <section class="card panel">
     <h2>New campaign</h2>
-    <% if (draft && draft.message) { %>
-      <p class="callout good" role="status" style="margin-bottom: var(--s-md)">Draft ready for <%= draft.segment.count %> customers in <%= draft.segment.name %>. Sending arrives with the API, so nothing was sent.</p>
-    <% } else if (draft) { %>
-      <p class="callout bad" role="alert" style="margin-bottom: var(--s-md)">Write a message before saving.</p>
-    <% } %>
-    <form class="compose" method="post" action="<%= withBranch('/owner/customers/campaigns') %>">
+    <% if (error) { %><p class="callout bad" role="alert" style="margin-bottom: var(--s-md)"><%= error %></p><% } %>
+    <form class="compose" method="post" action="<%= withBranch('/owner/customers/campaigns') %>" data-confirm="Send this to your customers?">
       <div class="field">
         <label for="segment">Send to</label>
         <select id="segment" name="segment">
-          <% segments.forEach((s) => { %><option value="<%= s.id %>"<%= s.id === d.segment.id ? ' selected' : '' %>><%= s.name %> (<%= s.count %>)</option><% }) %>
+          <% segments.forEach((s) => { %><option value="<%= s.id %>"<%= s.id === d.segment ? ' selected' : '' %>><%= s.name %> (<%= s.count %>)</option><% }) %>
         </select>
       </div>
       <fieldset class="radio-chips">
         <legend>Channel</legend>
-        <% channels.forEach(([value, label]) => { %>
-          <label><input type="radio" name="channel" value="<%= value %>"<%= value === d.channel ? ' checked' : '' %>><span><%= label %></span></label>
+        <% channels.forEach((c) => { %>
+          <label><input type="radio" name="channel" value="<%= c.id %>"<%= c.id === d.channel ? ' checked' : '' %><%= c.isReady ? '' : ' disabled' %>><span><%= c.name %></span></label>
         <% }) %>
       </fieldset>
+      <% if (missing.length > 0) { %><p class="muted small"><%= missing.join(' and ') %> need<%= missing.length === 1 ? 's' : '' %> a messaging account. See Settings.</p><% } %>
       <div class="field">
         <label for="message">Message</label>
-        <textarea id="message" name="message" maxlength="300" placeholder="We miss you! Your next drink comes with a free extra shot."><%= d.message %></textarea>
+        <textarea id="message" name="message" maxlength="300" required placeholder="We miss you! Your next visit comes with 2 bonus stamps."><%= d.message %></textarea>
       </div>
       <div class="row-2">
-        <div class="field"><label for="offer">Offer</label><input id="offer" name="offer" value="<%= d.offer %>"></div>
-        <div class="field"><label for="expiry">Offer expires</label><input id="expiry" name="expiry" type="date" value="<%= d.expiry %>"></div>
+        <div class="field"><label for="offer">Offer</label><select id="offer" name="offer"><% offers.forEach((o) => { %><option value="<%= o.id %>"<%= o.id === d.offer ? ' selected' : '' %>><%= o.name %></option><% }) %></select></div>
+        <div class="field"><label for="expiry">Free drink expires (optional)</label><input id="expiry" name="expiry" type="date" value="<%= d.expiry %>"></div>
       </div>
-      <div class="field"><label for="sendAt">Send time</label><input id="sendAt" name="sendAt" type="datetime-local" value="<%= d.sendAt %>"></div>
-      <button class="btn btn-primary" type="submit">Save campaign</button>
+      <div class="field"><label for="sendAt">Send time (empty sends now)</label><input id="sendAt" name="sendAt" type="datetime-local" value="<%= d.sendAt %>"></div>
+      <button class="btn btn-primary" type="submit">Send campaign</button>
     </form>
   </section>
 
   <div class="stack">
-    <section class="card panel">
-      <h2>Program rules</h2>
-      <ul class="rules"><% rules.forEach((r) => { %><li><%= r %></li><% }) %></ul>
+    <section class="card panel" id="messages">
+      <h2>Messages from customers</h2>
+      <% if (messages.length === 0) { %><p class="muted">No messages yet.</p><% } %>
+      <% messages.forEach((m) => { %>
+        <div class="supplier-order">
+          <strong><%= m.name || 'Deleted customer' %></strong> <span class="muted small"><%= m.code ? `about ${m.code} · ` : '' %><%= localTime(m.created_at) %></span>
+          <p><%= m.message %></p>
+          <% if (m.status === 'open') { %>
+            <div class="chips">
+              <% if (m.phone) { %><a class="btn btn-secondary btn-sm" href="tel:<%= m.phone %>">Call <%= m.phone %></a><% } %>
+              <form method="post" action="<%= withBranch('/owner/customers/messages/' + m.id + '/done') %>"><button class="btn btn-secondary btn-sm" type="submit">Mark answered</button></form>
+            </div>
+          <% } else { %><span class="pill pill-plain">Answered</span><% } %>
+        </div>
+      <% }) %>
     </section>
     <section class="card panel">
-      <h2>Recent campaigns</h2>
-      <div class="table-wrap">
-        <table class="data">
-          <thead><tr><th>Campaign</th><th class="r">Redeemed</th><th class="r">Revenue</th></tr></thead>
-          <tbody>
-            <% campaigns.forEach((c) => { %>
-              <tr>
-                <td><strong><%= c.name %></strong><br><span class="muted" style="font-size: 12px"><%= c.channel %> · <%= c.segment %> · <%= c.sent %> sent</span></td>
-                <td class="r num"><%= c.redeemed %> <span class="muted">(<%= Math.round(c.redeemed / c.sent * 100) %>%)</span></td>
-                <td class="r num"><%= money(c.revenue) %></td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </div>
+      <h2>Program rules</h2>
+      <ul class="rules">
+        <li>1 stamp per drink, added when the order is picked up</li>
+        <li>10 stamps make 1 free drink of any size</li>
+        <li>Inviting a friend gives 2 stamps each after the friend’s first paid order</li>
+        <li>A birthday drink unlocks 7 days before and expires 7 days after</li>
+      </ul>
     </section>
   </div>
 </div>
+<section class="card panel" style="margin-top: var(--s-md)">
+  <h2>Campaigns</h2>
+  <% if (campaigns.length === 0) { %><p class="muted">Nothing sent yet.</p><% } else { %>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Campaign</th><th>Status</th><th class="r">Sent</th><th class="r">Ordered within 7 days</th><th class="r">Their orders</th><th></th></tr></thead>
+      <tbody>
+        <% campaigns.forEach((c) => { %>
+          <tr>
+            <td><strong><%= c.message.length > 60 ? c.message.slice(0, 57) + '…' : c.message %></strong><br><span class="muted small"><%= c.channelName %> · <%= c.segmentName %> · <%= c.offerName %> · <%= localTime(c.send_at) %></span></td>
+            <td><span class="pill <%= states[c.status][1] %>"><%= states[c.status][0] %></span></td>
+            <td class="r num"><%= c.sent_count %><%= c.failed_count ? ` (${c.failed_count} failed)` : '' %></td>
+            <td class="r num"><%= c.ordered %></td>
+            <td class="r num"><%= money(c.revenue) %></td>
+            <td class="r"><% if (c.status === 'scheduled') { %><form method="post" action="<%= withBranch('/owner/customers/campaigns/' + c.id + '/cancel') %>"><button class="btn btn-secondary btn-sm" type="submit">Cancel</button></form><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
 <%- include('../partials/owner-foot') %>

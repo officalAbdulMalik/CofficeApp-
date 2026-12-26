@@ -7,6 +7,7 @@
   <title><%= title %> · <%= brand.name %> owner</title>
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/owner.css">
+  <script src="/js/panel.js" defer></script>
 </head>
 <body class="owner">
 <div class="shell">
@@ -14,7 +15,7 @@
     <a class="logo" href="<%= withBranch('/owner') %>"><span class="logo-mark" aria-hidden="true">✦</span><%= brand.name %></a>
     <form class="branch-picker" method="get">
       <label for="branch">Branch</label>
-      <select id="branch" name="branch" onchange="this.form.submit()">
+      <select id="branch" name="branch" data-autosubmit>
         <% branches.forEach((b) => { %>
           <option value="<%= b.id %>"<%= b.id === branch.id ? ' selected' : '' %>><%= b.name %> <%= b.area %></option>
         <% }) %>
@@ -26,6 +27,10 @@
         <a href="<%= withBranch(n.href) %>"<%- n.id === page ? ' aria-current="page"' : '' %>><%= n.label %></a>
       <% }) %>
     </nav>
-    <div class="who">Signed in as Owner · sample data</div>
+    <form class="who" method="post" action="/owner/logout">
+      <span><%= user.name %> · <%= user.role === 'owner' ? 'Owner' : 'Manager' %></span>
+      <button class="link-button" type="submit">Sign out</button>
+    </form>
   </aside>
   <main class="main">
+    <% if (flash) { %><p class="callout <%= flash.kind === 'good' ? 'good' : 'bad' %> flash" role="<%= flash.kind === 'good' ? 'status' : 'alert' %>"><%= flash.text %></p><% } %>

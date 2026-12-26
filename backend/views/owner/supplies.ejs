@@ -1,0 +1,33 @@
+<%- include('../partials/owner-head') %>
+<%
+  const units = [['g', 'grams'], ['ml', 'millilitres'], ['pc', 'pieces']];
+  const per = { g: 'kg', ml: 'litre', pc: '1,000 pieces' };
+%>
+<div class="page-head">
+  <div><h1>Ingredients &amp; suppliers</h1><p>Costs feed every margin on Menu &amp; prices. Par levels are for <%= branch.area %>.</p></div>
+  <a class="btn btn-secondary" href="<%= withBranch('/owner/stock') %>">Back to stock</a>
+</div>
+<section class="card panel">
+  <h2>Ingredients</h2>
+  <% [...rows.map((r) => ({ ...r.ingredient, parLevel: r.parLevel })), null].forEach((g) => { const k = g ? g.id : 'new'; %>
+    <form class="inline-form" method="post" action="<%= withBranch('/owner/stock/ingredients' + (g ? '/' + g.id : '')) %>">
+      <div class="field"><label for="i<%= k %>-name"><%= g ? 'Name' : 'New ingredient' %></label><input id="i<%= k %>-name" name="name" required maxlength="80" value="<%= g ? g.name : '' %>"></div>
+      <div class="field narrow"><label for="i<%= k %>-unit">Unit</label><select id="i<%= k %>-unit" name="unit"><% units.forEach(([u, label]) => { %><option value="<%= u %>"<%= g && g.unit === u ? ' selected' : '' %>><%= label %></option><% }) %></select></div>
+      <div class="field narrow"><label for="i<%= k %>-cost">Cost per <%= g ? per[g.unit] : 'kg, litre or 1,000' %></label><input id="i<%= k %>-cost" name="cost_per_1000" inputmode="decimal" required value="<%= g ? moneyInput(g.costPer1000) : '' %>"></div>
+      <div class="field"><label for="i<%= k %>-supplier">Supplier</label><select id="i<%= k %>-supplier" name="supplier_id"><option value="">None</option><% suppliers.forEach((s) => { %><option value="<%= s.id %>"<%= g && g.supplierId === s.id ? ' selected' : '' %>><%= s.name %></option><% }) %></select></div>
+      <% if (g) { %><div class="field narrow"><label for="i<%= k %>-par">Par level</label><input id="i<%= k %>-par" name="par_level" type="number" min="0" required value="<%= g.parLevel %>"></div><% } %>
+      <button class="btn btn-secondary btn-sm" type="submit"><%= g ? 'Save' : 'Add' %></button>
+    </form>
+  <% }) %>
+</section>
+<section class="card panel" id="suppliers" style="margin-top: var(--s-md)">
+  <h2>Suppliers</h2>
+  <% [...suppliers, null].forEach((s) => { const k = s ? s.id : 'new'; %>
+    <form class="inline-form" method="post" action="<%= withBranch('/owner/stock/suppliers' + (s ? '/' + s.id : '')) %>">
+      <div class="field"><label for="s<%= k %>-name"><%= s ? 'Name' : 'New supplier' %></label><input id="s<%= k %>-name" name="name" required maxlength="80" value="<%= s ? s.name : '' %>"></div>
+      <div class="field"><label for="s<%= k %>-wa">WhatsApp number</label><input id="s<%= k %>-wa" name="whatsapp" type="tel" maxlength="30" placeholder="<%= brand.countryCode %> …" value="<%= s ? s.whatsapp : '' %>"></div>
+      <button class="btn btn-secondary btn-sm" type="submit"><%= s ? 'Save' : 'Add' %></button>
+    </form>
+  <% }) %>
+</section>
+<%- include('../partials/owner-foot') %>

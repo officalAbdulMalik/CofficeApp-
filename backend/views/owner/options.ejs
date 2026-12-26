@@ -1,0 +1,54 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div><h1>Options &amp; categories</h1><p>Sizes, milks and extras customers can pick</p></div>
+  <a class="btn btn-secondary" href="<%= withBranch('/owner/menu') %>">Back to the menu</a>
+</div>
+<div class="grid grid-2-even">
+  <% groups.forEach((g) => { %>
+    <section class="card panel">
+      <h2><%= g.name %></h2>
+      <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/groups/' + g.id) %>">
+        <div class="field"><label for="g<%= g.id %>-name">Name</label><input id="g<%= g.id %>-name" name="name" required maxlength="60" value="<%= g.name %>"></div>
+        <div class="field"><label for="g<%= g.id %>-role">Customers pick</label><select id="g<%= g.id %>-role" name="role"><option value="primary"<%= g.role === 'primary' ? ' selected' : '' %>>Exactly one</option><option value="extras"<%= g.role === 'extras' ? ' selected' : '' %>>Any, up to a limit</option></select></div>
+        <div class="field narrow"><label for="g<%= g.id %>-max">Limit</label><input id="g<%= g.id %>-max" name="max_choices" type="number" min="1" max="20" value="<%= g.maxChoices %>"></div>
+        <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+      </form>
+      <% g.choices.forEach((c) => { %>
+        <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/groups/' + g.id + '/choices/' + c.id) %>">
+          <div class="field"><label for="c<%= c.id %>-name">Choice<%= c.isDefault ? ' (default)' : '' %></label><input id="c<%= c.id %>-name" name="name" required maxlength="60" value="<%= c.name %>"></div>
+          <div class="field narrow"><label for="c<%= c.id %>-delta">Adds to price</label><input id="c<%= c.id %>-delta" name="price_delta" inputmode="decimal" value="<%= moneyInput(c.priceDelta) %>"></div>
+          <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+          <% if (!c.isDefault) { %><button class="btn btn-secondary btn-sm" type="submit" name="remove" value="1" data-confirm="Remove <%= c.name %> from <%= g.name %>?">Remove</button><% } %>
+        </form>
+      <% }) %>
+      <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/groups/' + g.id + '/choices') %>">
+        <div class="field"><label for="n<%= g.id %>-name">New choice</label><input id="n<%= g.id %>-name" name="name" required maxlength="60"></div>
+        <div class="field narrow"><label for="n<%= g.id %>-delta">Adds to price</label><input id="n<%= g.id %>-delta" name="price_delta" inputmode="decimal" placeholder="0"></div>
+        <button class="btn btn-secondary btn-sm" type="submit">Add</button>
+      </form>
+    </section>
+  <% }) %>
+  <section class="card panel">
+    <h2>New option</h2>
+    <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/groups') %>">
+      <div class="field"><label for="ng-name">Name</label><input id="ng-name" name="name" required maxlength="60" placeholder="Sweetness"></div>
+      <div class="field"><label for="ng-role">Customers pick</label><select id="ng-role" name="role"><option value="primary">Exactly one</option><option value="extras">Any, up to a limit</option></select></div>
+      <div class="field narrow"><label for="ng-max">Limit</label><input id="ng-max" name="max_choices" type="number" min="1" max="20" value="1"></div>
+      <button class="btn btn-secondary btn-sm" type="submit">Add</button>
+    </form>
+  </section>
+  <section class="card panel">
+    <h2>Categories</h2>
+    <% categories.forEach((c) => { %>
+      <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/categories/' + c.id) %>">
+        <div class="field"><label class="visually-hidden" for="cat<%= c.id %>">Category</label><input id="cat<%= c.id %>" name="name" required maxlength="60" value="<%= c.name %>"></div>
+        <button class="btn btn-secondary btn-sm" type="submit">Save</button>
+      </form>
+    <% }) %>
+    <form class="inline-form" method="post" action="<%= withBranch('/owner/menu/categories') %>">
+      <div class="field"><label for="ncat">New category</label><input id="ncat" name="name" required maxlength="60"></div>
+      <button class="btn btn-secondary btn-sm" type="submit">Add</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/owner-foot') %>

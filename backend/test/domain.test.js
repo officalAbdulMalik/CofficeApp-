@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { recipeCost, marginBp, suggestedPrice, marginStatus } from '../src/domain/costing.js';
 import { hoursLeft, stockStatus, reorderQty, suggestedReorder, runsOutLabel, whatsAppOrderLink } from '../src/domain/stock.js';
 import { staffNeeded, hasGap, splitTips } from '../src/domain/staffing.js';
+import { normalizePhone } from '../src/services/auth.js';
+import { orderTotals } from '../src/domain/pricing.js';
+import { addDays, openWindow, weekStart } from '../src/domain/time.js';
 import { formatMoney, formatPercentBp, changeBp } from '../src/domain/money.js';
 
 const ingredients = new Map([
@@ -101,4 +104,25 @@ test('money formats minor units in the brand currency', () => {
   assert.equal(formatPercentBp(7000), '70%');
   assert.equal(formatPercentBp(6979), '69.8%');
   assert.equal(changeBp(5, 0), 0);
+});
+
+test('phone numbers get the café’s country code', () => {
+  for (const raw of ['0300 1234567', '300 1234567', '+92 300 1234567', '0092 300 1234567', '923001234567']) {
+    assert.equal(normalizePhone(raw, '+92'), '+923001234567', raw);
+  }
+  for (const raw of ['', '12', 'hello', '+1']) assert.equal(normalizePhone(raw, '+92'), null, raw);
+});
+
+test('café hours past midnight and local days are handled', () => {
+  const hours = Array(7).fill({ open: '18:00', close: '02:00' });
+  const at = (iso) => openWindow(hours, new Date(iso), 'Asia/Karachi');
+  assert.equal(at('2026-12-16T20:30:00Z').to.toISOString(), '2026-12-16T21:00:00.000Z'); // 01:30 local, closes at 02:00
+  assert.equal(at('2026-12-16T21:30:00Z'), null); // 02:30 local
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+  assert.equal(weekStart('2026-12-20'), '2026-12-14');
+});
+
+test('the order reward covers the dearest drink and tax is on the rest', () => {
+  const lines = [{ unitPrice: 500, qty: 2, isDrink: true }, { unitPrice: 900, qty: 1, isDrink: false }];
+  assert.deepEqual(orderTotals(lines, { taxRateBp: 1000, hasReward: true, tipPercent: 10 }), { subtotal: 1900, discount: 500, tax: 140, tip: 190, total: 1730 });
 });
