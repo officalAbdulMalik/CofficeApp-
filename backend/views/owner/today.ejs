@@ -1,0 +1,72 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Today</h1>
+    <p><%= branch.name %> <%= branch.area %> · compared with the same weekday last week</p>
+  </div>
+  <a class="btn btn-primary" href="<%= withBranch('/owner/close-day') %>">Close the day</a>
+</div>
+
+<div class="grid grid-3" style="margin-bottom: var(--s-md)">
+  <% stats.forEach((s) => { %>
+    <div class="card panel stat">
+      <div class="label"><%= s.label %></div>
+      <div class="value num"><%= s.money ? money(s.value) : (s.valueBp !== undefined ? pct(s.valueBp) : s.value) %></div>
+      <div class="change <%= s.changeBp >= 0 ? 'up' : 'down' %>">
+        <%= s.points ? `${s.changeBp >= 0 ? '+' : '−'}${Math.abs(s.changeBp / 100).toFixed(1)} pts` : signedPct(s.changeBp) %> vs last week
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="panel-head">
+      <h2>To do today</h2>
+      <span class="pill pill-plain"><%= todos.length %></span>
+    </div>
+    <% if (todos.length === 0) { %>
+      <p class="callout good">All clear. Stock, prices and shifts look fine.</p>
+    <% } %>
+    <% todos.forEach((t) => { %>
+      <div class="todo">
+        <span class="todo-icon <%= t.kind %>" aria-hidden="true"><%= t.kind === 'stock' ? '▾' : t.kind === 'margin' ? '%' : '☺' %></span>
+        <div class="todo-text"><strong><%= t.title %></strong><span><%= t.detail %></span></div>
+        <a class="btn btn-secondary btn-sm" href="<%= t.href %>"><%= t.action %></a>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="card panel">
+    <h2>Best sellers</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Item</th><th class="r">Cups</th><th class="r">Profit / cup</th></tr></thead>
+        <tbody>
+          <% sellers.forEach((s) => { %>
+            <tr><td><%= s.name %></td><td class="r num"><%= s.cups %></td><td class="r num"><%= money(s.profitPerCup) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<section class="card panel" style="margin-top: var(--s-md)">
+  <div class="panel-head">
+    <h2>Orders by hour</h2>
+    <div class="legend"><span><i style="background: var(--accent)"></i>Today</span><span><i style="border: 1.5px dashed #CDBFB2"></i>Last week</span></div>
+  </div>
+  <div class="chart" role="img" aria-label="Orders by hour today compared with last week">
+    <% hours.forEach((h) => { %>
+      <div class="bar-col" title="<%= h.hour %>:00 · <%= h.orders %> orders (last week <%= h.lastWeek %>)">
+        <div class="bars">
+          <div class="bar-ghost" style="height: <%= (h.lastWeek / peak * 100).toFixed(1) %>%"></div>
+          <div class="bar" style="height: <%= (h.orders / peak * 100).toFixed(1) %>%"></div>
+        </div>
+        <small class="num"><%= h.hour %></small>
+      </div>
+    <% }) %>
+  </div>
+</section>
+<%- include('../partials/owner-foot') %>

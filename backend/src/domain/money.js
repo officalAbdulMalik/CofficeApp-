@@ -1,0 +1,28 @@
+// Money is always integer minor units (ADR-012). Text only at the edge.
+
+/**
+ * Formats integer minor units in the café's currency, e.g. 480 PKR → "Rs 480", 480 USD → "$4.80".
+ * @param {number} minor
+ * @param {string} currency ISO 4217 code
+ */
+export function formatMoney(minor, currency) {
+  const format = new Intl.NumberFormat('en', {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+  });
+  const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
+  return format.format(minor / 10 ** digits);
+}
+
+/** Basis points → percent: 7000 → "70%", 6979 → "69.8%". */
+export function formatPercentBp(bp) {
+  const tenths = Math.round(bp / 10) / 10;
+  return `${Number.isInteger(tenths) ? tenths : tenths.toFixed(1)}%`;
+}
+
+/** Signed change between two amounts in basis points, e.g. +1250 = +12.5 %. */
+export function changeBp(current, previous) {
+  if (previous === 0) return 0;
+  return Math.round(((current - previous) / previous) * 10000);
+}

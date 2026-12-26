@@ -1,0 +1,28 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Close the day</h1>
+    <p><%= branch.name %> <%= branch.area %> · day report and cash count</p>
+  </div>
+  <a class="btn btn-secondary" href="<%= withBranch('/owner') %>">Back to Today</a>
+</div>
+<div class="grid grid-2-even">
+  <section class="card panel">
+    <h2>Day report</h2>
+    <% stats.forEach((s) => { %>
+      <div class="kv"><span><%= s.label %></span><strong class="num"><%= s.money ? money(s.value) : (s.valueBp !== undefined ? pct(s.valueBp) : s.value) %></strong></div>
+    <% }) %>
+    <div class="kv"><span>Open items on To do</span><strong class="num"><%= todos.length %></strong></div>
+  </section>
+  <section class="card panel">
+    <h2>Cash count</h2>
+    <form class="compose" method="get" action="<%= withBranch('/owner') %>">
+      <input type="hidden" name="branch" value="<%= branch.id %>">
+      <div class="field"><label for="cash">Cash in drawer</label><input id="cash" name="cash" inputmode="decimal" placeholder="0.00"></div>
+      <div class="field"><label for="note">Note (optional)</label><textarea id="note" name="note" placeholder="Anything the morning team should know"></textarea></div>
+      <p class="muted" style="font-size: 13px">Saving the count arrives with the API. This screen shows the layout only.</p>
+      <button class="btn btn-primary" type="submit">Close the day</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/owner-foot') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Settings</h1>
+    <p>Brand, branches, tax, payments and staff accounts</p>
+  </div>
+</div>
+<div class="grid grid-2-even">
+  <section class="card panel">
+    <h2>Brand</h2>
+    <div class="kv"><span>Name</span><strong><%= brand.name %></strong></div>
+    <div class="kv"><span>Currency</span><strong><%= brand.currency %></strong></div>
+    <div class="kv"><span>Tax</span><strong class="num"><%= pct(brand.taxRateBp) %></strong></div>
+    <div class="kv"><span>Coffee Pass</span><strong><%= brand.features.coffeePass ? 'On' : 'Off' %></strong></div>
+    <div class="kv"><span>Online payments</span><strong><%= brand.features.onlinePayments ? 'On' : 'Off' %></strong></div>
+  </section>
+  <section class="card panel">
+    <h2>Branches</h2>
+    <% branches.forEach((b) => { %>
+      <div class="kv"><span><%= b.name %> <%= b.area %></span><span class="pill <%= b.orderingMode === 'on' ? 'pill-ok' : b.orderingMode === 'busy' ? 'pill-warn' : 'pill-bad' %>">App orders <%= b.orderingMode %></span></div>
+    <% }) %>
+    <p class="muted" style="font-size: 13px; margin-top: var(--s-md)">Editing settings arrives with the API. Brand values come from brand.json.</p>
+  </section>
+</div>
+<%- include('../partials/owner-foot') %>

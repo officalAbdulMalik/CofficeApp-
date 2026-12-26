@@ -1,0 +1,63 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Staff</h1>
+    <p>This week · <%= days.filter((d) => d.gap).length %> day<%= days.filter((d) => d.gap).length === 1 ? '' : 's' %> short at peak</p>
+  </div>
+  <button class="btn btn-primary" type="button" disabled title="Arrives with the API">Publish to staff app</button>
+</div>
+
+<section class="card panel" style="margin-bottom: var(--s-md)">
+  <h2>Shifts</h2>
+  <div class="table-wrap">
+    <table class="data shift-grid">
+      <thead><tr><th>Person</th><% days.forEach((d) => { %><th><%= d.day %></th><% }) %></tr></thead>
+      <tbody>
+        <% people.forEach((p) => { %>
+          <tr>
+            <td><strong><%= p.name %></strong><br><span class="muted" style="font-size: 12px"><%= p.role %></span></td>
+            <% p.shifts.forEach((s) => { %><td><span class="shift<%= s ? '' : ' off' %> num"><%= s || 'Off' %></span></td><% }) %>
+          </tr>
+        <% }) %>
+        <tr class="forecast">
+          <td><strong>Peak forecast</strong><br><span class="muted">orders / hour · on at peak</span></td>
+          <% days.forEach((d) => { %>
+            <td class="num<%= d.gap ? ' gap' : '' %>"><%= d.forecast %> · <%= d.peakCover %>/<%= d.needed %><%= d.gap ? ' ⚠' : '' %></td>
+          <% }) %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="grid grid-3">
+  <section class="card panel">
+    <h2>Clock-ins today</h2>
+    <% people.forEach((p) => { %>
+      <div class="check-row">
+        <span><%= p.name %></span>
+        <% if (p.status === 'in') { %><span class="pill pill-ok num">In · <%= p.clockedIn %></span>
+        <% } else if (p.status === 'due') { %><span class="pill pill-warn num">Due <%= p.due %></span>
+        <% } else { %><span class="pill pill-plain">Off today</span><% } %>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head"><h2>Tip pool</h2><strong class="num"><%= money(tips.pool) %></strong></div>
+    <% tips.split.forEach((t) => { %>
+      <div class="check-row"><span><%= t.name %> <span class="muted num">· <%= t.hours %> h</span></span><strong class="num"><%= money(t.amount) %></strong></div>
+    <% }) %>
+  </section>
+
+  <section class="card panel">
+    <h2>Training</h2>
+    <% training.forEach((t) => { %>
+      <div class="check-row">
+        <span><%= t.task %></span>
+        <span class="num"><span class="meter" aria-hidden="true"><i style="width: <%= (t.done.length / t.total * 100).toFixed(0) %>%"></i></span><%= t.done.length %>/<%= t.total %></span>
+      </div>
+    <% }) %>
+  </section>
+</div>
+<%- include('../partials/owner-foot') %>

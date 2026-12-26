@@ -4,4 +4,4 @@ One Flutter application in [`app/`](app) serves customer, staff, manager, and ow
 
 Read [`INSTRUCTIONS.md`](INSTRUCTIONS.md) before making project changes. `CLAUDE.md` points to the project instructions.
 
-The backend directory is reserved for Phase 2.
+The [`backend/`](backend) folder is a Node.js (Express) project with the café website and owner panel on sample data.
