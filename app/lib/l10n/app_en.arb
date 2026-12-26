@@ -57,12 +57,8 @@
   "errorSoldOut": "Something in your cart just sold out.",
   "errorRateLimited": "Too many tries. Wait a few minutes and try again.",
   "errorServer": "Something went wrong on our side. Try again in a moment.",
-  "comingSoonMessage": "This screen is on its way.",
-  "onboardingTitle": "Welcome",
-  "signInTitle": "Sign in",
   "signInBrowseAsGuest": "Browse as guest",
   "accountLogOut": "Log out",
-  "staffQueueTitle": "Queue",
   "galleryTitle": "Design system",
   "gallerySectionColors": "Colors",
   "gallerySectionType": "Type",
@@ -121,5 +117,590 @@
   "galleryStepReady": "Ready",
   "galleryEmptyTitle": "No orders yet",
   "galleryEmptyMessage": "Your past orders will show up here.",
-  "galleryBrowseMenu": "Browse the menu"
+  "galleryBrowseMenu": "Browse the menu",
+  "signInStepOf": "Step {step} of {count}",
+  "@signInStepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "signInPhoneTitle": "Sign in with your phone",
+  "signInPhoneBody": "We will text you a 4-digit code. No password to remember.",
+  "signInPhoneLabel": "Phone number",
+  "signInPhoneHint": "300 1234567",
+  "signInPhoneError": "Enter your 10-digit mobile number.",
+  "signInCountryCode": "+92",
+  "signInSendCode": "Send code",
+  "signInCodeTitle": "Enter the code",
+  "signInCodeSentTo": "Sent to {phone}",
+  "@signInCodeSentTo": {
+    "placeholders": {
+      "phone": {
+        "type": "String"
+      }
+    }
+  },
+  "signInCodeLabel": "4-digit code",
+  "signInCodeError": "That code didn't match. Try again.",
+  "signInCodeMissing": "Didn't get it?",
+  "signInResendIn": "Resend in {time}",
+  "@signInResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "signInResend": "Resend code",
+  "signInVerify": "Verify",
+  "signInProfileTitle": "What should we call you?",
+  "signInProfileBody": "Your name goes on your cup.",
+  "signInNameLabel": "Your name",
+  "signInNameHint": "Sara",
+  "signInBirthdayLabel": "Birthday",
+  "signInBirthdayHint": "Optional · for your free birthday drink",
+  "signInBirthdayPlaceholder": "Add your birthday",
+  "signInStartOrdering": "Start ordering",
+  "signInLegal": "By continuing you agree to the Terms and Privacy Policy.",
+  "onboardingOrderTitle": "Order ahead, skip the line",
+  "onboardingOrderBody": "Choose your drink on the app. It is made before you arrive.",
+  "onboardingPickupTitle": "Pick up when it suits you",
+  "onboardingPickupBody": "Choose ASAP or a time. We tell you the moment it is ready.",
+  "onboardingRewardsTitle": "Every 10th drink is free",
+  "onboardingRewardsBody": "Each drink earns a stamp. Rewards are added to your account automatically.",
+  "onboardingNext": "Next",
+  "onboardingGetStarted": "Get started",
+  "onboardingPageOf": "Page {page} of {count}",
+  "@onboardingPageOf": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commonComingSoon": "Coming soon",
+  "cartTitle": "Your cart",
+  "cartRemove": "Remove",
+  "cartQty": "×{count}",
+  "@cartQty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPickupAtBranch": "Pickup at {branch}",
+  "@cartPickupAtBranch": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      }
+    }
+  },
+  "cartPickupAsap": "As soon as possible · ~{minutes} min",
+  "@cartPickupAsap": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPickupAt": "At {time}",
+  "@cartPickupAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "cartChange": "Change",
+  "cartDone": "Done",
+  "cartSlotAsap": "ASAP",
+  "cartSlotFull": "Full",
+  "cartSlotsHint": "Greyed times are full. We only offer times the bar can make.",
+  "cartSlotsError": "We couldn't load pickup times. ASAP still works.",
+  "cartBusyNote": "The bar is busy, so pickup is about 10 minutes later.",
+  "cartPausedMessage": "App ordering is paused for a moment. Order at the counter, or try again soon.",
+  "cartPayWith": "Pay with",
+  "cartPayAtCheckout": "Sign in to choose a card",
+  "cartSubtotal": "Subtotal",
+  "cartTax": "Tax",
+  "cartTotal": "Total",
+  "cartStampsToEarn": "{count, plural, =1{You will earn 1 stamp} other{You will earn {count} stamps}}",
+  "@cartStampsToEarn": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cartPay": "Pay {amount}",
+  "@cartPay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cartSignInToPay": "Sign in to pay",
+  "cartEmptyTitle": "Your cart is empty",
+  "cartEmptyMessage": "Pick a drink and it will show up here.",
+  "cartBrowseMenu": "Browse the menu",
+  "menuSearchHint": "Search drinks and food",
+  "menuSoldOutToday": "Sold out today",
+  "menuViewCart": "View cart · {count, plural, =1{1 item} other{{count} items}}",
+  "@menuViewCart": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuNoResults": "Nothing matches that",
+  "menuNoResultsHint": "Try another word, like latte or croissant.",
+  "customizeFree": "Free",
+  "customizePriceDelta": "+{price}",
+  "@customizePriceDelta": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "customizeExtras": "Extras",
+  "customizeExtrasHint": "Shots, syrup, sweetness · optional",
+  "customizeExtrasAdd": "Add",
+  "customizeExtrasEdit": "Edit",
+  "customizeExtrasSheetTitle": "Add extras",
+  "customizeExtrasLimit": "Pick up to {max}.",
+  "@customizeExtrasLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "customizeExtrasDone": "Done",
+  "customizeAddToCart": "Add to cart",
+  "customizeAdded": "{item} added to your cart",
+  "@customizeAdded": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "customizeViewCart": "View cart",
+  "customizeNotFound": "This item is no longer on the menu.",
+  "ordersActiveTab": "Active ({count})",
+  "@ordersActiveTab": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ordersPastTab": "Past",
+  "ordersToday": "Today",
+  "ordersYesterday": "Yesterday",
+  "ordersReorder": "Reorder",
+  "ordersReorderUnavailable": "Those items aren't available right now.",
+  "ordersPickedUp": "picked up",
+  "ordersFreeReward": "free reward",
+  "ordersCancelled": "Cancelled",
+  "ordersGuestTitle": "Sign in to see your orders",
+  "ordersGuestMessage": "Your active and past orders show up here once you sign in.",
+  "ordersSignIn": "Sign in",
+  "ordersEmptyTitle": "No orders yet",
+  "ordersNoActiveTitle": "Nothing on the way",
+  "ordersEmptyMessage": "Your orders will show up here.",
+  "orderStatusReceived": "Received",
+  "orderStatusMaking": "Making",
+  "orderStepReady": "Ready",
+  "orderStatusReadyShelf": "ready on shelf {shelf}",
+  "@orderStatusReadyShelf": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTitle": "Order {code}",
+  "@orderTitle": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "orderNotFound": "We couldn't find this order.",
+  "orderReadyAt": "Ready at about {time}",
+  "@orderReadyAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderReadyNow": "Ready now",
+  "orderReceivedTitle": "We got your order",
+  "orderReceivedBody": "The bar will start it in a moment. We will notify you when it is on the shelf.",
+  "orderMakingTitle": "Making your drinks",
+  "orderMakingBody": "We will notify you when it is on the shelf. Skip the queue and go straight to pickup.",
+  "orderReadyTitle": "Your order is ready",
+  "orderReadyBody": "It is waiting on shelf {shelf}. Skip the queue and grab it.",
+  "@orderReadyBody": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "orderPickedUpTitle": "Enjoy your drinks",
+  "orderPickedUpBody": "Thanks for ordering with us. Your stamps are on their way.",
+  "orderCancelledTitle": "Order cancelled",
+  "orderCancelledBody": "This order was cancelled. You have not been charged.",
+  "orderPickupShelf": "Pickup shelf",
+  "orderShelfPending": "When ready",
+  "orderNameOnCup": "Name on cup",
+  "orderViewDetails": "View order details",
+  "orderRunningLate": "I'm running late",
+  "orderLateConfirmed": "We told the bar. Pickup moved to {time}.",
+  "@orderLateConfirmed": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderTaxIncluded": "Tax included",
+  "orderBranch": "Branch",
+  "orderPaidWith": "Paid with",
+  "orderStampsEarned": "Stamps earned",
+  "orderStampsValue": "+{count}",
+  "@orderStampsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "orderGetReceipt": "Get receipt",
+  "orderReportProblem": "Report a problem",
+  "orderAgain": "Order this again",
+  "orderPickedUpAt": "Picked up {day} at {time}",
+  "@orderPickedUpAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "orderInProgress": "In progress",
+  "accountGuestTitle": "You're browsing as a guest",
+  "accountGuestMessage": "Sign in to save your usual, collect stamps and see your orders.",
+  "accountEdit": "Edit",
+  "accountRewards": "Rewards & Coffee Pass",
+  "accountRewardsSummary": "{stamps} stamps · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}",
+  "@accountRewardsSummary": {
+    "placeholders": {
+      "stamps": {
+        "type": "int"
+      },
+      "rewards": {
+        "type": "int"
+      }
+    }
+  },
+  "accountPaymentMethods": "Payment methods",
+  "accountNoCard": "No card saved",
+  "accountFavouriteBranch": "Favourite branch",
+  "accountOrderNotifications": "Order notifications",
+  "accountOrderNotificationsHint": "When your drink is ready",
+  "accountHelp": "Help & support",
+  "accountPrivacy": "Privacy & terms",
+  "accountLogOutTitle": "Log out of Brewline?",
+  "accountLogOutMessage": "Your stamps and order history stay saved. Sign in again with your phone number any time.",
+  "accountDelete": "Delete account",
+  "deleteTitle": "Delete your account?",
+  "deleteBody": "This can't be undone. When you delete your account you lose:",
+  "deleteLoseStamps": "{stamps} stamps and {rewards, plural, =0{your progress to a free drink} =1{1 reward ready to use} other{{rewards} rewards ready to use}}",
+  "@deleteLoseStamps": {
+    "placeholders": {
+      "stamps": {
+        "type": "int"
+      },
+      "rewards": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteLoseHistory": "Your order history and saved usual",
+  "deleteLoseCards": "Saved cards and profile details",
+  "deletePurgeNote": "We delete your personal data within 30 days. Receipts we must keep for tax are stored without your name.",
+  "deleteConfirmCheckbox": "I understand my stamps and rewards will be lost.",
+  "deleteConfirm": "Delete my account",
+  "deleteKeep": "Keep my account",
+  "homeTitle": "What can we make you?",
+  "homeBranchOpen": "Open · ready in about {minutes} min",
+  "@homeBranchOpen": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "homeBranchPaused": "App orders paused · order at the counter",
+  "homePickBranch": "Pick a branch",
+  "homeYourUsual": "Your usual",
+  "homeUsualMore": "+{count} more",
+  "@homeUsualMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeOrderAgain": "Order again",
+  "homeStampsProgress": "{count} of {goal} stamps",
+  "@homeStampsProgress": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "homeSeeRewards": "See rewards",
+  "homeStampsToGo": "{count, plural, =0{Your free drink is ready} =1{1 more drink until a free one} other{{count} more drinks until a free one}}",
+  "@homeStampsToGo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeGuestStamps": "Sign in to collect stamps. Every 10th drink is free.",
+  "homePopular": "Popular today",
+  "homeFullMenu": "Full menu",
+  "homeAddItem": "Add {item}",
+  "@homeAddItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreeting": "{period, select, morning{Good morning, {name}} afternoon{Good afternoon, {name}} other{Good evening, {name}}}",
+  "@homeGreeting": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGreetingGuest": "{period, select, morning{Good morning} afternoon{Good afternoon} other{Good evening}}",
+  "@homeGreetingGuest": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardsTitle": "Rewards",
+  "rewardsStamps": "stamps",
+  "rewardsNextFree": "{count, plural, =0{Your free drink is ready to use.} =1{1 more drink and your next one is free.} other{{count} more drinks and your next one is free.}}",
+  "@rewardsNextFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsReady": "Ready to use",
+  "rewardsUseBefore": "{detail} · use it at checkout before {date}",
+  "@rewardsUseBefore": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "rewardsCoffeePass": "Coffee Pass",
+  "rewardsCoffeePassBody": "One drink every day for one monthly price. Cancel any time.",
+  "rewardsSeeCoffeePass": "See the Coffee Pass",
+  "rewardsHowItWorks": "How it works",
+  "rewardsHowStamps": "1 stamp for every drink · {goal} stamps = 1 free drink",
+  "@rewardsHowStamps": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "rewardsHowInvite": "Invite a friend: you both get 2 stamps",
+  "posTitle": "Counter",
+  "posSignedIn": "{name} · on shift",
+  "@posSignedIn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "posDayClose": "Day close",
+  "posSearchHint": "Search menu",
+  "posBarWait": "Bar wait ~{minutes} min",
+  "@posBarWait": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "posSoldOut": "Sold out",
+  "posTopSeller": "Top seller",
+  "posNewOrder": "New order",
+  "posEmptyTitle": "Tap an item to start an order",
+  "posLoyaltyHint": "Customer phone for stamps",
+  "posLoyaltyFind": "Find customer",
+  "posLoyaltyMissed": "No member with that number.",
+  "posMemberStamps": "{count} stamps",
+  "@posMemberStamps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "posMemberNextFree": "{count} stamps · next drink free",
+  "@posMemberNextFree": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "posRemoveMember": "Remove customer",
+  "posTipTitle": "Tip for the team",
+  "posTipNone": "None",
+  "posTipPercent": "{percent}%",
+  "@posTipPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "posTip": "Tip",
+  "posPayCard": "Card",
+  "posPayCash": "Cash",
+  "posPayQr": "QR pay",
+  "posPayHint": "Sends to the bar queue.",
+  "posWalkIn": "Walk-in",
+  "posSent": "Order {code} sent to the bar",
+  "@posSent": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "queueTitle": "Orders",
+  "queueSubtitle": "{branch} · {barista} on bar · wait about {minutes} min",
+  "@queueSubtitle": {
+    "placeholders": {
+      "branch": {
+        "type": "String"
+      },
+      "barista": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "queueAppOrders": "App orders",
+  "queueModeOn": "On",
+  "queueModeBusy": "Busy",
+  "queueModeOff": "Off",
+  "queueModeOnNote": "New app orders come in normally.",
+  "queueModeBusyNote": "New app orders get 10 extra minutes.",
+  "queueModeOffNote": "App ordering is paused. The counter still works.",
+  "queueColumnNew": "New",
+  "queueColumnMaking": "Making",
+  "queueColumnReady": "Ready",
+  "queueStart": "Start",
+  "queueReady": "Ready",
+  "queuePickedUp": "Picked up",
+  "queueShelf": "Shelf {shelf}",
+  "@queueShelf": {
+    "placeholders": {
+      "shelf": {
+        "type": "String"
+      }
+    }
+  },
+  "queueChannelApp": "App · {time}",
+  "@queueChannelApp": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "queueChannelWeb": "Web",
+  "queueChannelCounter": "Counter",
+  "queueChannelTable": "Table",
+  "queueJustNow": "just now",
+  "queueMinutes": "{minutes} min",
+  "@queueMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "queueWaitingMinutes": "waiting {minutes} min",
+  "@queueWaitingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "queueSoldOut": "Sold out:",
+  "queueMarkSoldOut": "Mark item sold out",
+  "queueMarkSoldOutTitle": "Mark an item sold out",
+  "queueBackInStock": "Mark {item} back in stock",
+  "@queueBackInStock": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "queueOnline": "Online",
+  "staffOpenPos": "Counter POS",
+  "staffOpenQueue": "Bar queue"
 }

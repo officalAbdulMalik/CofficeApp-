@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+import '../../../../core/theme/app_radius.dart';
+import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/theme/context_ext.dart';
+import '../pos_controller.dart';
+
+/// Find a loyalty member by phone, or show the attached one.
+class LoyaltyLookup extends ConsumerStatefulWidget {
+  const LoyaltyLookup({super.key});
+
+  @override
+  ConsumerState<LoyaltyLookup> createState() => _LoyaltyLookupState();
+}
+
+class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
+  final _phone = TextEditingController();
+
+  @override
+  void dispose() {
+    _phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final c = context.colors;
+    final ticket = ref.watch(posControllerProvider);
+    final controller = ref.read(posControllerProvider.notifier);
+    final member = ticket.member;
+    if (member != null) {
+      return Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: AppSpacing.smd.w,
+          vertical: AppSpacing.sm.h,
+        ),
+        decoration: BoxDecoration(
+          color: c.accentSoft,
+          borderRadius: BorderRadius.circular(AppRadius.chipSm.r),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${member.name} · ${member.maskedPhone}',
+                    style: context.text.labelLarge?.copyWith(
+                      color: c.onAccentSoft,
+                    ),
+                  ),
+                  Text(
+                    member.isNextDrinkFree
+                        ? l10n.posMemberNextFree(member.stamps)
+                        : l10n.posMemberStamps(member.stamps),
+                    style: context.text.bodySmall?.copyWith(
+                      color: c.onAccentSoft,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.posRemoveMember,
+              onPressed: () {
+                _phone.clear();
+                controller.clearMember();
+              },
+              icon: const Icon(Icons.close_rounded),
+            ),
+          ],
+        ),
+      );
+    }
+    return TextField(
+      controller: _phone,
+      keyboardType: TextInputType.phone,
+      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+      textInputAction: TextInputAction.search,
+      onSubmitted: controller.lookUp,
+      decoration: InputDecoration(
+        hintText: l10n.posLoyaltyHint,
+        errorText: ticket.isLookupMissed ? l10n.posLoyaltyMissed : null,
+        suffixIcon: IconButton(
+          tooltip: l10n.posLoyaltyFind,
+          onPressed: () => controller.lookUp(_phone.text),
+          icon: const Icon(Icons.person_search_outlined),
+        ),
+      ),
+    );
+  }
+}

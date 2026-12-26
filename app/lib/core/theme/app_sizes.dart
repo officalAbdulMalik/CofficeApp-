@@ -20,6 +20,28 @@ abstract final class AppSizes {
   static const double stampCell = 26;
   static const double avatar = 56;
 
+  /// Round illustration on onboarding slides, and its icon.
+  static const double heroArt = 190;
+  static const double heroArtIcon = 72;
+
+  /// One box of the sign-in code.
+  static const double codeBox = 62;
+
+  /// Item picture on the customize screen.
+  static const double itemHero = 200;
+
+  /// POS item tile height.
+  static const double posTile = 150;
+
+  /// Staff tablet side rail width.
+  static const double posRail = 160;
+
+  /// Staff tablet order panel width.
+  static const double posPanel = 380;
+
+  /// Text scale at which side-by-side controls stack vertically.
+  static const double stackTextScale = 1.5;
+
   /// Never let a scaled size shrink below the accessible tap area.
   static double atLeastTouchTarget(double scaled) =>
       math.max(scaled, touchTarget);

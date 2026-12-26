@@ -1,9 +1,26 @@
+import 'package:brewline_app/core/auth/session.dart';
+import 'package:brewline_app/core/config/app_config.dart';
 import 'package:brewline_app/core/theme/app_palettes.dart';
+import 'package:brewline_app/features/account/presentation/account_screen.dart';
+import 'package:brewline_app/features/account/presentation/delete_account_screen.dart';
+import 'package:brewline_app/features/auth/presentation/sign_in_screen.dart';
+import 'package:brewline_app/features/cart/presentation/cart_screen.dart';
 import 'package:brewline_app/features/design_gallery/presentation/design_gallery_screen.dart';
+import 'package:brewline_app/features/home/presentation/home_screen.dart';
+import 'package:brewline_app/features/menu/presentation/customize_screen.dart';
+import 'package:brewline_app/features/menu/presentation/menu_screen.dart';
+import 'package:brewline_app/features/onboarding/presentation/onboarding_screen.dart';
+import 'package:brewline_app/features/orders/presentation/order_receipt_screen.dart';
+import 'package:brewline_app/features/orders/presentation/order_status_screen.dart';
+import 'package:brewline_app/features/orders/presentation/orders_screen.dart';
+import 'package:brewline_app/features/pos/presentation/pos_screen.dart';
+import 'package:brewline_app/features/queue/presentation/queue_screen.dart';
+import 'package:brewline_app/features/rewards/presentation/rewards_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/pump_brew.dart';
+import '../helpers/app_fakes.dart';
+import '../helpers/pump_screen.dart';
 
 /// Every screen must render without overflow on these devices and text
 /// scales (INSTRUCTIONS.md 14.5). Add each new screen to [screens].
@@ -18,8 +35,63 @@ const devices = <String, Size>{
 
 const textScales = [1.0, 1.3, 2.0];
 
-final screens = <String, Widget Function()>{
-  'DesignGallery': () => const DesignGalleryScreen(),
+/// Staff screens run on the counter tablet only.
+const tabletDevices = <String, Size>{
+  'iPad mini': Size(744, 1133),
+  'iPad Air': Size(820, 1180),
+  'iPad Air landscape': Size(1180, 820),
+};
+
+class ScreenSpec {
+  const ScreenSpec(
+    this.build, {
+    this.session = sara,
+    this.shell = AppShell.customer,
+    this.themes = const [AppThemeId.light],
+    this.withCart = false,
+  });
+
+  final Widget Function() build;
+  final Session? session;
+  final AppShell shell;
+  final List<AppThemeId> themes;
+
+  /// Starts with a drink and a pastry in the cart.
+  final bool withCart;
+
+  Map<String, Size> get sizes =>
+      shell == AppShell.staff ? tabletDevices : devices;
+}
+
+final screens = <String, ScreenSpec>{
+  'DesignGallery': ScreenSpec(
+    () => const DesignGalleryScreen(),
+    themes: AppThemeId.values,
+  ),
+  'Onboarding': ScreenSpec(() => const OnboardingScreen(), session: null),
+  'SignIn': ScreenSpec(() => const SignInScreen(), session: null),
+  'Home': ScreenSpec(() => const HomeScreen()),
+  'Menu': ScreenSpec(() => const MenuScreen(), withCart: true),
+  'Customize': ScreenSpec(() => const CustomizeScreen(itemId: 1)),
+  'Cart': ScreenSpec(() => const CartScreen(), withCart: true),
+  'OrderStatus': ScreenSpec(() => const OrderStatusScreen(orderId: 214)),
+  'Orders': ScreenSpec(() => const OrdersScreen()),
+  'OrderReceipt': ScreenSpec(() => const OrderReceiptScreen(orderId: 209)),
+  'Rewards': ScreenSpec(() => const RewardsScreen()),
+  'Account': ScreenSpec(() => const AccountScreen()),
+  'DeleteAccount': ScreenSpec(() => const DeleteAccountScreen()),
+  'Queue': ScreenSpec(
+    () => const QueueScreen(),
+    session: nida,
+    shell: AppShell.staff,
+    themes: const [AppThemeId.barDark],
+  ),
+  'Pos': ScreenSpec(
+    () => const PosScreen(),
+    session: nida,
+    shell: AppShell.staff,
+    themes: const [AppThemeId.barDark],
+  ),
 };
 
 /// Lazy lists only build what is visible, so scroll through every main
@@ -40,20 +112,22 @@ Future<void> _scrollToEnd(WidgetTester tester) async {
 }
 
 void main() {
-  for (final MapEntry(key: name, value: build) in screens.entries) {
-    for (final MapEntry(key: device, value: size) in devices.entries) {
+  for (final MapEntry(key: name, value: spec) in screens.entries) {
+    for (final MapEntry(key: device, value: size) in spec.sizes.entries) {
       for (final scale in textScales) {
-        for (final theme in AppThemeId.values) {
+        for (final theme in spec.themes) {
           testWidgets('$name · $device · ${scale}x · ${theme.name}', (
             tester,
           ) async {
-            await pumpBrew(
+            await pumpScreen(
               tester,
-              build(),
+              spec.build(),
+              session: spec.session,
+              shell: spec.shell,
+              withCart: spec.withCart,
               size: size,
               textScale: scale,
               theme: theme,
-              wrapInScaffold: false,
             );
             await tester.pump(const Duration(milliseconds: 100));
             expect(tester.takeException(), isNull);
