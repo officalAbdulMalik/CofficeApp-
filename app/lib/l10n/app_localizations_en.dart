@@ -693,7 +693,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountEdit => 'Edit';
 
   @override
-  String get accountRewards => 'Rewards & Coffee Pass';
+  String get accountRewards => 'Rewards';
 
   @override
   String accountRewardsSummary(int stamps, int rewards) {
@@ -1342,6 +1342,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get posTableLabel => 'Table';
+
+  @override
+  String posTableNumber(String number) {
+    return 'Table $number';
+  }
 
   @override
   String get posTableHint => 'Leave empty for takeaway';

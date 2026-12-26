@@ -135,7 +135,7 @@ class _BranchContacts extends ConsumerWidget {
       if (branch != null && map != null && map.hasScheme)
         SettingsRowData(
           title: l10n.helpDirections(branch.fullName),
-          subtitle: branch.address,
+          subtitle: [?branch.address, branch.hours].join('\n').trim(),
           onTap: () => openLink(context, map),
         ),
     ];

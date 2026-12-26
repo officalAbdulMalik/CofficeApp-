@@ -75,50 +75,52 @@ class _Rewards extends ConsumerWidget {
       children: [
         BrewCard(
           tone: BrewCardTone.inverse,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.end,
-                spacing: AppSpacing.sm.w,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      text: '${summary.stamps}',
-                      style: AppTypography.numeric(
-                        34,
-                        display: true,
-                      ).copyWith(color: c.onInverse),
-                      children: [
-                        TextSpan(
-                          text: ' / ${summary.goal}',
-                          style: context.text.titleMedium?.copyWith(
-                            color: c.onInverseMuted,
+          child: Builder(
+            builder: (context) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  spacing: AppSpacing.sm.w,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        text: '${summary.stamps}',
+                        style: AppTypography.numeric(
+                          34,
+                          display: true,
+                        ).copyWith(color: c.onInverse),
+                        children: [
+                          TextSpan(
+                            text: ' / ${summary.goal}',
+                            style: context.text.titleMedium?.copyWith(
+                              color: c.onInverseMuted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Text(l10n.rewardsStamps, style: context.text.bodySmall),
-                ],
-              ),
-              SizedBox(height: AppSpacing.smd.h),
-              StampBar(
-                stamps: summary.stamps,
-                goal: summary.goal,
-                style: StampBarStyle.cells,
-                semanticLabel: l10n.homeStampsProgress(
-                  summary.stamps,
-                  summary.goal,
+                    Text(l10n.rewardsStamps, style: context.text.bodySmall),
+                  ],
                 ),
-              ),
-              SizedBox(height: AppSpacing.smd.h),
-              Text(
-                l10n.rewardsNextFree(summary.stampsToGo),
-                style: context.text.bodySmall,
-              ),
-            ],
+                SizedBox(height: AppSpacing.smd.h),
+                StampBar(
+                  stamps: summary.stamps,
+                  goal: summary.goal,
+                  style: StampBarStyle.cells,
+                  semanticLabel: l10n.homeStampsProgress(
+                    summary.stamps,
+                    summary.goal,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.smd.h),
+                Text(
+                  l10n.rewardsNextFree(summary.stampsToGo),
+                  style: context.text.bodySmall,
+                ),
+              ],
+            ),
           ),
         ),
         for (final reward in summary.rewards) ...[

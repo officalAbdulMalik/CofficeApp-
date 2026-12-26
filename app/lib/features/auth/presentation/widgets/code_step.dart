@@ -102,34 +102,38 @@ class _CodeBoxes extends StatelessWidget {
     const length = SignInController.codeLength;
     return Stack(
       children: [
-        Row(
-          children: [
-            for (var i = 0; i < length; i++) ...[
-              if (i > 0) SizedBox(width: AppSpacing.smd.w),
-              Expanded(
-                child: Container(
-                  height: AppSizes.codeBox.h,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    border: Border.all(
-                      color: i == code.length ? c.ink : c.border,
-                      width: 1.5,
+        ExcludeSemantics(
+          child: Row(
+            children: [
+              for (var i = 0; i < length; i++) ...[
+                if (i > 0) SizedBox(width: AppSpacing.smd.w),
+                Expanded(
+                  child: Container(
+                    height: AppSizes.codeBox.h,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.surface,
+                      border: Border.all(
+                        color: i == code.length ? c.ink : c.border,
+                        width: 1.5,
+                      ),
+                      borderRadius: BorderRadius.circular(AppRadius.chip.r),
                     ),
-                    borderRadius: BorderRadius.circular(AppRadius.chip.r),
-                  ),
-                  child: Text(
-                    i < code.length ? code[i] : '',
-                    style: AppTypography.numeric(24).copyWith(color: c.ink),
+                    child: Text(
+                      i < code.length ? code[i] : '',
+                      style: AppTypography.numeric(24).copyWith(color: c.ink),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
         Positioned.fill(
           child: Opacity(
             opacity: 0,
+            // Screen readers still need the field under the boxes.
+            alwaysIncludeSemantics: true,
             child: TextField(
               controller: controller,
               autofocus: true,

@@ -36,9 +36,14 @@ class _PosDetailsSheetState extends ConsumerState<PosDetailsSheet> {
   }
 
   void _save() {
+    final table = _table.text.trim();
+    final isNumber = RegExp(r'^\d+$').hasMatch(table);
     ref
         .read(posControllerProvider.notifier)
-        .setDetails(name: _name.text, table: _table.text);
+        .setDetails(
+          name: _name.text,
+          table: isNumber ? context.l10n.posTableNumber(table) : table,
+        );
     Navigator.pop(context);
   }
 

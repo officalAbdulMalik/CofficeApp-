@@ -46,27 +46,14 @@ class TicketCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Wrap(
-                  spacing: AppSpacing.sm.w,
-                  runSpacing: AppSpacing.xs.h,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(
-                      order.customerName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.titleMedium,
-                    ),
-                    _ChannelTag(order: order),
-                  ],
+                child: Text(
+                  order.customerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.titleMedium,
                 ),
-              ),
-              SizedBox(width: AppSpacing.sm.w),
-              Flexible(
-                child: _WaitLabel(order: order, now: now),
               ),
               IconButton(
                 tooltip: l10n.queueCancel,
@@ -76,6 +63,17 @@ class TicketCard extends StatelessWidget {
               ),
             ],
           ),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm.w,
+            runSpacing: AppSpacing.xs.h,
+            children: [
+              _ChannelTag(order: order),
+              _WaitLabel(order: order, now: now),
+            ],
+          ),
+          SizedBox(height: AppSpacing.xs.h),
           _TicketNotes(order: order),
           SizedBox(height: AppSpacing.sm.h),
           for (final line in order.lines)

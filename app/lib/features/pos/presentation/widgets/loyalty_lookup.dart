@@ -40,6 +40,11 @@ class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
     final l10n = context.l10n;
     final c = context.colors;
     final ticket = ref.watch(posControllerProvider);
+    // The next customer mustn't see this one's number.
+    ref.listen(posControllerProvider, (before, now) {
+      final isNewTicket = now.cart.isEmpty && !(before?.cart.isEmpty ?? true);
+      if (now.member != null || isNewTicket) _phone.clear();
+    });
     final controller = ref.read(posControllerProvider.notifier);
     final member = ticket.member;
     if (member != null) {
@@ -87,10 +92,7 @@ class _LoyaltyLookupState extends ConsumerState<LoyaltyLookup> {
               ),
             IconButton(
               tooltip: l10n.posRemoveMember,
-              onPressed: () {
-                _phone.clear();
-                controller.clearMember();
-              },
+              onPressed: controller.clearMember,
               icon: const Icon(Icons.close_rounded),
             ),
           ],

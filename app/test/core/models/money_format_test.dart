@@ -10,4 +10,11 @@ void main() {
   test('respects currencies without decimals', () {
     expect(MoneyFormat('JPY')(500), contains('500'));
   });
+
+  test('rupees match the server: whole rupees, spaced symbol', () {
+    final money = MoneyFormat('PKR');
+    expect(money(480), 'Rs\u00A0480');
+    expect(money(12500), 'Rs\u00A012,500');
+    expect(money.parse('1,250'), 1250);
+  });
 }

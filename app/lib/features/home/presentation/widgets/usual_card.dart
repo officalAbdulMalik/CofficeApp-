@@ -30,29 +30,31 @@ class UsualCard extends ConsumerWidget {
     ].join(' · ');
     return BrewCard(
       tone: BrewCardTone.inverse,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.homeYourUsual.toUpperCase(),
-            style: context.text.labelSmall?.copyWith(
-              color: c.onInverseMuted,
-              letterSpacing: 1,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.homeYourUsual.toUpperCase(),
+              style: context.text.labelSmall?.copyWith(
+                color: c.onInverseMuted,
+                letterSpacing: 1,
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.xs.h),
-          Text(first.titleWithSize, style: context.text.headlineSmall),
-          Text(detail, style: context.text.bodySmall),
-          SizedBox(height: AppSpacing.md.h),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: c.accentLight,
-              foregroundColor: c.inverse,
+            SizedBox(height: AppSpacing.xs.h),
+            Text(first.titleWithSize, style: context.text.headlineSmall),
+            Text(detail, style: context.text.bodySmall),
+            SizedBox(height: AppSpacing.md.h),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: c.accentLight,
+                foregroundColor: c.inverse,
+              ),
+              onPressed: () => reorder(context, ref, order),
+              child: Text(l10n.homeOrderAgain),
             ),
-            onPressed: () => reorder(context, ref, order),
-            child: Text(l10n.homeOrderAgain),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -29,7 +29,11 @@ class ViewCartBar extends ConsumerWidget {
       child: PrimaryButton(
         label: context.l10n.menuViewCart(cart.itemCount),
         trailing: money(cart.subtotalMinor),
-        onPressed: () => context.pushNamed(AppRoutes.cart.name),
+        onPressed: () {
+          // "Added to your cart" would cover the cart's own button.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          context.pushNamed(AppRoutes.cart.name);
+        },
       ),
     );
   }

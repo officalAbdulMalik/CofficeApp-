@@ -22,7 +22,7 @@ final class Branch {
     this.address,
     this.phone,
     this.mapUrl,
-    this.hours,
+    this.hours = '',
   });
 
   factory Branch.fromJson(Map<String, Object?> json) => Branch(
@@ -38,7 +38,11 @@ final class Branch {
     address: json['address'] as String?,
     phone: json['phone'] as String?,
     mapUrl: json['map_url'] as String?,
-    hours: json['hours'] as String?,
+    hours: [
+      for (final row in json['hours'] as List<Object?>? ?? const [])
+        if (row case {'days': final String days, 'time': final String time})
+          '$days $time',
+    ].join('\n'),
   );
 
   final int id;
@@ -57,8 +61,8 @@ final class Branch {
   final String? phone;
   final String? mapUrl;
 
-  /// Opening hours in one line, as the owner set them.
-  final String? hours;
+  /// Opening hours, one line per group of days.
+  final String hours;
 
   /// "Ember · Saddar".
   String get fullName => '$name · $area';

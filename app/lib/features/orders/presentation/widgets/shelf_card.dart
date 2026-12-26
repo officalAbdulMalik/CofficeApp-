@@ -53,7 +53,7 @@ class ShelfCard extends StatelessWidget {
             ),
           ),
           SizedBox(width: AppSpacing.sm.w),
-          Flexible(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [

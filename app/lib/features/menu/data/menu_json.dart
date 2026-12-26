@@ -47,7 +47,10 @@ OptionGroup _group(Map<String, Object?> json) {
         OptionChoice(
           id: '${choice['id']}',
           name: choice['name']! as String,
-          detail: choice['detail'] as String?,
+          detail: switch (choice['detail']) {
+            final String detail when detail.isNotEmpty => detail,
+            _ => null,
+          },
           priceDeltaMinor: choice['price_delta'] as int? ?? 0,
         ),
     ],

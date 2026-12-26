@@ -10,10 +10,36 @@ import '../storage/storage_keys.dart';
 /// Formats integer minor units (ADR-012) in the café's currency.
 /// The only place prices become text.
 final class MoneyFormat {
-  MoneyFormat(String currency)
-    : _format = NumberFormat.simpleCurrency(name: currency);
+  MoneyFormat(String currency) : _format = _formatFor(currency);
 
   final NumberFormat _format;
+
+  /// Currencies whose decimals intl counts differently from the server
+  /// (`currencyDigits` in backend/src/domain/money.js). They must agree, or
+  /// Rs 480 shows as Rs 4.80.
+  static const _serverDigits = {
+    'COP': 0,
+    'HUF': 0,
+    'IDR': 0,
+    'PKR': 0,
+    'RSD': 2,
+  };
+
+  static NumberFormat _formatFor(String currency) {
+    final digits = _serverDigits[currency];
+    final format = NumberFormat.simpleCurrency(
+      name: currency,
+      decimalDigits: digits,
+    );
+    final symbol = format.currencySymbol;
+    if (!symbol.contains(RegExp(r'[A-Za-z]$'))) return format;
+    // "Rs 480", not "Rs480".
+    return NumberFormat.currency(
+      name: currency,
+      symbol: '$symbol\u00A0',
+      decimalDigits: digits,
+    );
+  }
 
   String call(int minor) => _format.format(minor / _unit);
 

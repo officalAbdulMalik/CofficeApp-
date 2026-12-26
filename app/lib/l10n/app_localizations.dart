@@ -1285,7 +1285,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountRewards.
   ///
   /// In en, this message translates to:
-  /// **'Rewards & Coffee Pass'**
+  /// **'Rewards'**
   String get accountRewards;
 
   /// No description provided for @accountRewardsSummary.
@@ -2325,6 +2325,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Table'**
   String get posTableLabel;
+
+  /// No description provided for @posTableNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Table {number}'**
+  String posTableNumber(String number);
 
   /// No description provided for @posTableHint.
   ///

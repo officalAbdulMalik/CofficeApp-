@@ -138,11 +138,11 @@ class _ItemTile extends ConsumerWidget {
                     13,
                   ).copyWith(color: soldOut ? c.inkDisabled : c.ink),
                 ),
-                const Spacer(),
                 if (flag != null)
-                  Flexible(
+                  Expanded(
                     child: Text(
                       flag.$1,
+                      textAlign: TextAlign.end,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: context.text.labelSmall?.copyWith(color: flag.$2),

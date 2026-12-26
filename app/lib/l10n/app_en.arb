@@ -399,7 +399,7 @@
   "accountGuestTitle": "You're browsing as a guest",
   "accountGuestMessage": "Sign in to save your usual, collect stamps and see your orders.",
   "accountEdit": "Edit",
-  "accountRewards": "Rewards & Coffee Pass",
+  "accountRewards": "Rewards",
   "accountRewardsSummary": "{stamps} stamps · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}",
   "@accountRewardsSummary": {
     "placeholders": {
@@ -838,6 +838,8 @@
   "posDetailsTitle": "Name and table",
   "posNameLabel": "Name on cup",
   "posTableLabel": "Table",
+  "posTableNumber": "Table {number}",
+  "@posTableNumber": { "placeholders": { "number": { "type": "String" } } },
   "posTableHint": "Leave empty for takeaway",
   "posUseReward": "Use free drink",
   "posClearOrder": "Clear order",

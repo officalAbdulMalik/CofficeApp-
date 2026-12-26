@@ -1,4 +1,6 @@
 import 'package:brewline_app/features/home/presentation/home_screen.dart';
+import 'package:brewline_app/core/theme/app_palettes.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/l10n.dart';
@@ -19,5 +21,14 @@ void main() {
     expect(find.text(l10n.homeYourUsual.toUpperCase()), findsNothing);
     await tester.scrollUntilVisible(find.text(l10n.homeGuestStamps), 200);
     expect(find.text(l10n.homeGuestStamps), findsOneWidget);
+  });
+
+  testWidgets('the usual is readable on its dark card', (tester) async {
+    await pumpScreen(tester, const HomeScreen());
+    final title = find.textContaining('Flat White').first;
+    expect(
+      tester.widget<Text>(title).style?.color,
+      AppPalettes.of(AppThemeId.light).onInverse,
+    );
   });
 }

@@ -33,50 +33,53 @@ class PosRail extends ConsumerWidget {
     return ColoredBox(
       color: c.inverse,
       child: OnInverse(
-        child: Padding(
-          padding: EdgeInsets.all(AppSpacing.smd.r),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: Text(l10n.posTitle, style: context.text.titleMedium),
-              ),
-              SizedBox(height: AppSpacing.smd.h),
-              Expanded(
-                child: ListView(
-                  children: [
-                    for (final category in categories)
-                      _RailItem(
-                        label: category.name,
-                        isSelected: category.id == selectedId,
-                        onTap: () => onSelected(category.id),
-                      ),
-                  ],
+        child: Builder(
+          builder: (context) => Padding(
+            padding: EdgeInsets.all(AppSpacing.smd.r),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: Text(l10n.posTitle, style: context.text.titleMedium),
                 ),
-              ),
-              Text(l10n.posSignedIn(barista), style: context.text.bodySmall),
-              SizedBox(height: AppSpacing.sm.h),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: c.inverse,
-                  foregroundColor: c.onInverse,
-                  side: BorderSide(color: c.inverseBorder),
+                SizedBox(height: AppSpacing.smd.h),
+                Expanded(
+                  child: ListView(
+                    children: [
+                      for (final category in categories)
+                        _RailItem(
+                          label: category.name,
+                          isSelected: category.id == selectedId,
+                          onTap: () => onSelected(category.id),
+                        ),
+                    ],
+                  ),
                 ),
-                onPressed: () => context.goNamed(AppRoutes.staffQueue.name),
-                child: Text(l10n.staffOpenQueue),
-              ),
-              SizedBox(height: AppSpacing.sm.h),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: c.inverse,
-                  foregroundColor: c.onInverse,
-                  side: BorderSide(color: c.inverseBorder),
+                Text(l10n.posSignedIn(barista), style: context.text.bodySmall),
+                SizedBox(height: AppSpacing.sm.h),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: c.inverse,
+                    foregroundColor: c.onInverse,
+                    side: BorderSide(color: c.inverseBorder),
+                  ),
+                  onPressed: () => context.goNamed(AppRoutes.staffQueue.name),
+                  child: Text(l10n.staffOpenQueue),
                 ),
-                onPressed: () => context.goNamed(AppRoutes.staffDayClose.name),
-                child: Text(l10n.posDayClose),
-              ),
-            ],
+                SizedBox(height: AppSpacing.sm.h),
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: c.inverse,
+                    foregroundColor: c.onInverse,
+                    side: BorderSide(color: c.inverseBorder),
+                  ),
+                  onPressed: () =>
+                      context.goNamed(AppRoutes.staffDayClose.name),
+                  child: Text(l10n.posDayClose),
+                ),
+              ],
+            ),
           ),
         ),
       ),

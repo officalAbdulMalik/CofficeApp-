@@ -261,9 +261,9 @@ class _Footer extends ConsumerWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        const Expanded(child: SoldOutBar()),
+        const Expanded(flex: 3, child: SoldOutBar()),
         SizedBox(width: AppSpacing.md.w),
-        Flexible(
+        Expanded(
           child: Semantics(
             liveRegion: true,
             child: Text(

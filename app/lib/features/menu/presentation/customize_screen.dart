@@ -79,15 +79,19 @@ class _CustomizerState extends ConsumerState<_Customizer> {
     final l10n = context.l10n;
     Navigator.maybePop(context);
     // The snack bar can cover the View cart bar, so it offers the same step.
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.customizeAdded(widget.item.name)),
-        action: SnackBarAction(
-          label: l10n.customizeViewCart,
-          onPressed: () => router.goNamed(AppRoutes.cart.name),
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          // By default one with an action stays until it is closed.
+          persist: false,
+          content: Text(l10n.customizeAdded(widget.item.name)),
+          action: SnackBarAction(
+            label: l10n.customizeViewCart,
+            onPressed: () => router.goNamed(AppRoutes.cart.name),
+          ),
         ),
-      ),
-    );
+      );
   }
 
   @override
