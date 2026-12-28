@@ -31,10 +31,33 @@ import '../features/rewards/presentation/rewards_screen.dart';
 /// Builds the route tree. Lives outside `core` because it wires feature
 /// screens together; paths, names and redirect rules stay in `core/router`.
 final routerProvider = Provider<GoRouter>((ref) {
-  // Re-run redirects whenever sign-in or onboarding state changes.
+  late final GoRouter router;
+
+  String? redirect(String location) => resolveRedirect(
+    location: location,
+    session: ref.read(sessionControllerProvider),
+    hasSeenOnboarding: ref.read(onboardingControllerProvider),
+    isDeveloperBuild: kDebugMode,
+  );
+
+  // Re-run redirects whenever sign-in or onboarding state changes. Only who is
+  // signed in matters: a refresh rebuilds the screen on top, so a new name
+  // must not cause one while "Your details" is still open.
   final refresh = ValueNotifier(0);
   ref
-    ..listen(sessionControllerProvider, (_, _) => refresh.value++)
+    ..listen(sessionControllerProvider.select((s) => (s?.userId, s?.role)), (
+      _,
+      _,
+    ) {
+      // A refresh only checks the page below the screens opened on top, so
+      // a sign-out would leave one of those open with no one signed in.
+      final target = redirect(router.state.uri.toString());
+      if (ref.read(sessionControllerProvider) == null && target != null) {
+        router.go(target);
+      } else {
+        refresh.value++;
+      }
+    })
     ..listen(onboardingControllerProvider, (_, _) => refresh.value++);
 
   final rootKey = GlobalKey<NavigatorState>();
@@ -55,16 +78,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   int idParam(GoRouterState state, String name) =>
       int.tryParse(state.pathParameters[name] ?? '') ?? -1;
 
-  final router = GoRouter(
+  router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: AppRoutes.home.path,
     refreshListenable: refresh,
-    redirect: (context, state) => resolveRedirect(
-      location: state.uri.toString(),
-      session: ref.read(sessionControllerProvider),
-      hasSeenOnboarding: ref.read(onboardingControllerProvider),
-      isDeveloperBuild: kDebugMode,
-    ),
+    redirect: (_, state) => redirect(state.uri.toString()),
     routes: [
       _route(AppRoutes.onboarding, const OnboardingScreen()),
       _route(AppRoutes.signIn, const SignInScreen()),

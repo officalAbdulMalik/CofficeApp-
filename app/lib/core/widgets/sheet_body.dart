@@ -17,6 +17,8 @@ class SheetBody extends StatelessWidget {
   static Future<T?> show<T>(BuildContext context, WidgetBuilder builder) =>
       showModalBottomSheet<T>(
         context: context,
+        // Above the tab bar, so nothing behind the sheet can be tapped.
+        useRootNavigator: true,
         isScrollControlled: true,
         useSafeArea: true,
         constraints: const BoxConstraints(maxWidth: AppSizes.sheetMaxWidth),
