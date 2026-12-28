@@ -12,6 +12,7 @@ Order orderFromJson(Map<String, Object?> json) {
     channel: OrderChannel.values.byName(json['channel']! as String),
     tableLabel: json['table_label'] as String?,
     status: _statuses[json['status']] ?? OrderStatus.received,
+    branchId: branch['id'] as int?,
     branchName: branch['name']! as String,
     placedAt: _time(json['placed_at'])!,
     pickupAt: _time(json['pickup_at'])!,

@@ -26,7 +26,8 @@ class UsualCard extends ConsumerWidget {
     final detail = [
       if (first.detail.isNotEmpty) first.detail,
       if (more > 0) l10n.homeUsualMore(more),
-      money(order.isFreeReward ? order.subtotalMinor : order.totalMinor),
+      // What it costs again: a free drink only counted that one time.
+      money(order.subtotalMinor + order.taxMinor),
     ].join(' · ');
     return BrewCard(
       tone: BrewCardTone.inverse,

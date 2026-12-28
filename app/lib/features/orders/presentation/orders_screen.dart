@@ -76,6 +76,7 @@ class _OrdersScreenState extends ConsumerState<OrdersScreen> {
                     ),
                     SizedBox(height: AppSpacing.smd.h),
                     SegmentedControl<bool>(
+                      isExpanded: true,
                       selected: showActive,
                       onChanged: (v) => setState(() => _picked = v),
                       segments: [

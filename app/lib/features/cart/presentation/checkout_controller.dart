@@ -18,6 +18,39 @@ final pickupSlotsProvider = FutureProvider.autoDispose<List<PickupSlot>>((
   return ref.watch(slotRepositoryProvider).fetchSlots(branchId);
 });
 
+final pickupChoiceProvider =
+    NotifierProvider<PickupChoiceController, PickupChoice>(
+      PickupChoiceController.new,
+    );
+
+/// When the customer wants this cart. Kept outside the cart screen, so the
+/// time a guest picked is still there after they sign in at checkout. Back to
+/// ASAP when the cart empties or the branch changes.
+class PickupChoiceController extends Notifier<PickupChoice> {
+  @override
+  PickupChoice build() {
+    var branchId = ref.read(currentBranchIdProvider).value;
+    ref
+      ..listen(currentBranchIdProvider.select((id) => id.value), (_, next) {
+        // Null only means the branches are loading again.
+        if (next == null) return;
+        if (branchId != null && next != branchId) reset();
+        branchId = next;
+      })
+      ..listen(cartControllerProvider.select((cart) => cart.isEmpty), (
+        _,
+        isEmpty,
+      ) {
+        if (isEmpty) reset();
+      });
+    return const PickupAsap();
+  }
+
+  void pick(PickupChoice choice) => state = choice;
+
+  void reset() => state = const PickupAsap();
+}
+
 final checkoutControllerProvider = NotifierProvider<CheckoutController, bool>(
   CheckoutController.new,
 );

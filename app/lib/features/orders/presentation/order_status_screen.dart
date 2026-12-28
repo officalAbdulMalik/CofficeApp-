@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -33,24 +34,28 @@ class OrderStatusScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final order = ref.watch(orderByIdProvider(orderId));
-    return Scaffold(
-      backgroundColor: context.colors.inverse,
-      body: OnInverse(
-        child: SafeArea(
-          child: ContentColumn(
-            child: switch (order) {
-              AsyncData(:final value) => _Status(order: value),
-              AsyncError(error: NotFoundException()) => EmptyState(
-                icon: Icons.receipt_long_outlined,
-                title: context.l10n.orderNotFound,
-                actionLabel: context.l10n.navOrders,
-                onAction: () => context.goNamed(AppRoutes.orders.name),
-              ),
-              AsyncError() => ErrorState(
-                onRetry: () => reloadOrder(ref, orderId),
-              ),
-              _ => const Center(child: CircularProgressIndicator()),
-            },
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      // Around the scaffold, so its messages are readable on the dark too.
+      child: OnInverse(
+        child: Scaffold(
+          backgroundColor: context.colors.inverse,
+          body: SafeArea(
+            child: ContentColumn(
+              child: switch (order) {
+                AsyncData(:final value) => _Status(order: value),
+                AsyncError(error: NotFoundException()) => EmptyState(
+                  icon: Icons.receipt_long_outlined,
+                  title: context.l10n.orderNotFound,
+                  actionLabel: context.l10n.navOrders,
+                  onAction: () => context.goNamed(AppRoutes.orders.name),
+                ),
+                AsyncError() => ErrorState(
+                  onRetry: () => reloadOrder(ref, orderId),
+                ),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
+            ),
           ),
         ),
       ),
@@ -90,7 +95,12 @@ class _Status extends ConsumerWidget {
           null => l10n.orderReadyBodyNoShelf,
         },
       ),
-      OrderStatus.pickedUp => (l10n.orderPickedUpTitle, l10n.orderPickedUpBody),
+      OrderStatus.pickedUp => (
+        l10n.orderPickedUpTitle,
+        order.stampsEarned > 0
+            ? l10n.orderPickedUpBody
+            : l10n.orderPickedUpBodyNoStamps,
+      ),
       OrderStatus.cancelled => (
         l10n.orderCancelledTitle,
         [

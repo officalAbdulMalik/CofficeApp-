@@ -21,7 +21,6 @@ import '../../branches/presentation/branch_providers.dart';
 import '../../menu/presentation/menu_providers.dart';
 import '../../rewards/presentation/rewards_providers.dart';
 import '../domain/cart.dart';
-import '../domain/pickup.dart';
 import 'cart_controller.dart';
 import 'checkout_controller.dart';
 import 'widgets/cart_lines_card.dart';
@@ -73,8 +72,6 @@ class _Checkout extends ConsumerStatefulWidget {
 }
 
 class _CheckoutState extends ConsumerState<_Checkout> {
-  PickupChoice _pickup = const PickupAsap();
-
   Future<void> _placeOrder() async {
     if (ref.read(sessionControllerProvider) == null) {
       context.goNamed(
@@ -89,7 +86,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     try {
       final order = await ref
           .read(checkoutControllerProvider.notifier)
-          .placeOrder(_pickup, rewardId: reward?.id);
+          .placeOrder(ref.read(pickupChoiceProvider), rewardId: reward?.id);
       if (order == null) return;
       router.goNamed(
         AppRoutes.orderStatus.name,
@@ -107,7 +104,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
     ref.invalidate(pickupSlotsProvider);
     switch (error) {
       case SlotFullException():
-        setState(() => _pickup = const PickupAsap());
+        ref.read(pickupChoiceProvider.notifier).reset();
       case SoldOutException():
         reloadMenu(ref);
       case RuleException(rule: ApiRule.rewardUnavailable):
@@ -153,8 +150,8 @@ class _CheckoutState extends ConsumerState<_Checkout> {
               if (branch != null) ...[
                 PickupCard(
                   branch: branch,
-                  choice: _pickup,
-                  onChanged: (p) => setState(() => _pickup = p),
+                  choice: ref.watch(pickupChoiceProvider),
+                  onChanged: ref.read(pickupChoiceProvider.notifier).pick,
                 ),
                 SizedBox(height: AppSpacing.smd.h),
               ],
@@ -171,7 +168,7 @@ class _CheckoutState extends ConsumerState<_Checkout> {
                 ? l10n.cartPlaceOrder(
                     ref.watch(moneyFormatProvider)(cart.totalMinor),
                   )
-                : l10n.cartSignInToPay,
+                : l10n.cartSignInToOrder,
             isLoading: ref.watch(checkoutControllerProvider),
             onPressed: canOrder ? _placeOrder : null,
           ),

@@ -239,11 +239,12 @@
       }
     }
   },
-  "cartSignInToPay": "Sign in to pay",
+  "cartSignInToOrder": "Sign in to order",
   "cartEmptyTitle": "Your cart is empty",
   "cartEmptyMessage": "Pick a drink and it will show up here.",
   "cartBrowseMenu": "Browse the menu",
   "menuSearchHint": "Search drinks and food",
+  "menuSearchClear": "Clear search",
   "menuSoldOutToday": "Sold out today",
   "menuViewCart": "View cart · {count, plural, =1{1 item} other{{count} items}}",
   "@menuViewCart": {
@@ -355,6 +356,7 @@
   },
   "orderPickedUpTitle": "Enjoy your drinks",
   "orderPickedUpBody": "Thanks for ordering with us. Your stamps are on their way.",
+  "orderPickedUpBodyNoStamps": "Thanks for ordering with us.",
   "orderCancelledTitle": "Order cancelled",
   "orderCancelledBody": "This order was cancelled. You have not been charged.",
   "orderPickupShelf": "Pickup shelf",
@@ -371,7 +373,7 @@
     }
   },
   "orderBranch": "Branch",
-  "orderPaidWith": "Paid with",
+  "orderPayment": "Payment",
   "orderStampsEarned": "Stamps earned",
   "orderStampsValue": "+{count}",
   "@orderStampsValue": {
@@ -400,7 +402,7 @@
   "accountGuestMessage": "Sign in to save your usual, collect stamps and see your orders.",
   "accountEdit": "Edit",
   "accountRewards": "Rewards",
-  "accountRewardsSummary": "{stamps} stamps · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}",
+  "accountRewardsSummary": "{stamps, plural, =1{1 stamp} other{{stamps} stamps}} · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}",
   "@accountRewardsSummary": {
     "placeholders": {
       "stamps": {
@@ -422,7 +424,7 @@
   "accountDelete": "Delete account",
   "deleteTitle": "Delete your account?",
   "deleteBody": "This can't be undone. When you delete your account you lose:",
-  "deleteLoseStamps": "{stamps} stamps and {rewards, plural, =0{your progress to a free drink} =1{1 reward ready to use} other{{rewards} rewards ready to use}}",
+  "deleteLoseStamps": "{stamps, plural, =1{1 stamp} other{{stamps} stamps}} and {rewards, plural, =0{your progress to a free drink} =1{1 reward ready to use} other{{rewards} rewards ready to use}}",
   "@deleteLoseStamps": {
     "placeholders": {
       "stamps": {
@@ -570,7 +572,7 @@
   "posLoyaltyHint": "Customer phone for stamps",
   "posLoyaltyFind": "Find customer",
   "posLoyaltyMissed": "No member with that number.",
-  "posMemberStamps": "{count} stamps",
+  "posMemberStamps": "{count, plural, =1{1 stamp} other{{count} stamps}}",
   "@posMemberStamps": {
     "placeholders": {
       "count": {

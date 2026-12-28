@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/models/phone_format.dart';
 import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/context_ext.dart';
@@ -43,7 +44,13 @@ class ProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(profile.name, style: context.text.titleLarge),
-                Text(profile.phone, style: context.text.bodySmall),
+                Text(
+                  displayFullPhone(
+                    context.l10n.signInCountryCode,
+                    profile.phone,
+                  ),
+                  style: context.text.bodySmall,
+                ),
               ],
             ),
           ),

@@ -31,7 +31,7 @@ class ShelfCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.hero.r),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Column(

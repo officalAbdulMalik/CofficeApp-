@@ -21,6 +21,7 @@ void main() {
             'id': 7,
             'category_id': 3,
             'name': 'Latte',
+            'long_description': ' ',
             'price': 650,
             'kind': 'something-new',
             'sold_out': true,
@@ -58,6 +59,7 @@ void main() {
     expect(menu.taxRateBp, 1600);
     final latte = menu.itemById(7)!;
     expect(latte.isSoldOut, isTrue);
+    expect(latte.longDescription, isNull);
     expect(latte.kind, ItemKind.hot);
     expect(latte.groups.single.defaultChoice.name, 'Large');
   });

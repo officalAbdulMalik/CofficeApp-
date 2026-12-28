@@ -124,12 +124,22 @@ class _ExtrasSheetState extends ConsumerState<_ExtrasSheet> {
                   value: isOn,
                   contentPadding: EdgeInsets.zero,
                   onChanged: isOn || !_isFull ? (_) => _toggle(choice) : null,
-                  title: Text(choice.name, style: context.text.titleSmall),
-                  secondary: Text(
-                    delta > 0
-                        ? l10n.customizePriceDelta(money(delta))
-                        : l10n.customizeFree,
-                    style: context.text.bodySmall,
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          choice.name,
+                          style: context.text.titleSmall,
+                        ),
+                      ),
+                      SizedBox(width: AppSpacing.sm.w),
+                      Text(
+                        delta > 0
+                            ? l10n.customizePriceDelta(money(delta))
+                            : l10n.customizeFree,
+                        style: context.text.bodySmall,
+                      ),
+                    ],
                   ),
                 );
               },

@@ -19,6 +19,16 @@ void main() {
     expect(find.text('Spanish Latte'), findsNothing);
   });
 
+  testWidgets('one tap clears the search', (tester) async {
+    await pumpScreen(tester, const MenuScreen());
+    expect(find.byTooltip(l10n.menuSearchClear), findsNothing);
+    await tester.enterText(find.byType(TextField), 'croissant');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.menuSearchClear));
+    await tester.pumpAndSettle();
+    expect(find.text('Spanish Latte'), findsOneWidget);
+  });
+
   testWidgets('search with no match shows the empty state', (tester) async {
     await pumpScreen(tester, const MenuScreen());
     await tester.enterText(find.byType(TextField), 'zzz');

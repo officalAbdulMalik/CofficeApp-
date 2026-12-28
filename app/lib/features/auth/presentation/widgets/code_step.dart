@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../../../core/models/phone_format.dart';
 import '../../../../core/network/api_error_message.dart';
 import '../../../../core/network/api_exception.dart';
 import '../../../../core/theme/app_radius.dart';
@@ -29,12 +30,6 @@ class CodeStep extends StatelessWidget {
   final TextEditingController controller;
   final ValueChanged<String> onCompleted;
   final VoidCallback onResend;
-
-  /// "+92 300 1234567".
-  static String displayPhone(String countryCode, String digits) =>
-      digits.length <= 3
-      ? '$countryCode $digits'
-      : '$countryCode ${digits.substring(0, 3)} ${digits.substring(3)}';
 
   @override
   Widget build(BuildContext context) {

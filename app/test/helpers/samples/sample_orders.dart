@@ -104,6 +104,7 @@ abstract final class SampleOrders {
         customerId: saraId,
         channel: OrderChannel.app,
         status: OrderStatus.making,
+        branchId: 1,
         branchName: 'Ember · Saddar',
         placedAt: ago(5),
         pickupAt: now.add(const Duration(minutes: 4)),

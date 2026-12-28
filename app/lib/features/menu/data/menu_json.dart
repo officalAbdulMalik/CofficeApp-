@@ -16,7 +16,11 @@ MenuItem _item(Map<String, Object?> json) => MenuItem(
   categoryId: '${json['category_id']}',
   name: json['name']! as String,
   description: json['description'] as String? ?? '',
-  longDescription: json['long_description'] as String?,
+  longDescription: switch (json['long_description']) {
+    // Blank in the owner panel means "use the short one".
+    final String text when text.trim().isNotEmpty => text,
+    _ => null,
+  },
   priceMinor: json['price']! as int,
   kind: ItemKind.values.firstWhere(
     (kind) => kind.name == json['kind'],

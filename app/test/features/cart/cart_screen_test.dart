@@ -29,7 +29,7 @@ void main() {
 
   testWidgets('guests are asked to sign in to pay', (tester) async {
     await pumpScreen(tester, const CartScreen(), session: null, withCart: true);
-    expect(find.text(l10n.cartSignInToPay), findsOneWidget);
+    expect(find.text(l10n.cartSignInToOrder), findsOneWidget);
   });
 
   testWidgets('a free drink takes the dearest drink off the total', (

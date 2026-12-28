@@ -844,11 +844,11 @@ abstract class AppLocalizations {
   /// **'Pay {amount}'**
   String cartPay(String amount);
 
-  /// No description provided for @cartSignInToPay.
+  /// No description provided for @cartSignInToOrder.
   ///
   /// In en, this message translates to:
-  /// **'Sign in to pay'**
-  String get cartSignInToPay;
+  /// **'Sign in to order'**
+  String get cartSignInToOrder;
 
   /// No description provided for @cartEmptyTitle.
   ///
@@ -873,6 +873,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search drinks and food'**
   String get menuSearchHint;
+
+  /// No description provided for @menuSearchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get menuSearchClear;
 
   /// No description provided for @menuSoldOutToday.
   ///
@@ -1162,6 +1168,12 @@ abstract class AppLocalizations {
   /// **'Thanks for ordering with us. Your stamps are on their way.'**
   String get orderPickedUpBody;
 
+  /// No description provided for @orderPickedUpBodyNoStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for ordering with us.'**
+  String get orderPickedUpBodyNoStamps;
+
   /// No description provided for @orderCancelledTitle.
   ///
   /// In en, this message translates to:
@@ -1216,11 +1228,11 @@ abstract class AppLocalizations {
   /// **'Branch'**
   String get orderBranch;
 
-  /// No description provided for @orderPaidWith.
+  /// No description provided for @orderPayment.
   ///
   /// In en, this message translates to:
-  /// **'Paid with'**
-  String get orderPaidWith;
+  /// **'Payment'**
+  String get orderPayment;
 
   /// No description provided for @orderStampsEarned.
   ///
@@ -1291,7 +1303,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountRewardsSummary.
   ///
   /// In en, this message translates to:
-  /// **'{stamps} stamps · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}'**
+  /// **'{stamps, plural, =1{1 stamp} other{{stamps} stamps}} · {rewards, plural, =0{no rewards yet} =1{1 reward ready} other{{rewards} rewards ready}}'**
   String accountRewardsSummary(int stamps, int rewards);
 
   /// No description provided for @accountPaymentMethods.
@@ -1363,7 +1375,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteLoseStamps.
   ///
   /// In en, this message translates to:
-  /// **'{stamps} stamps and {rewards, plural, =0{your progress to a free drink} =1{1 reward ready to use} other{{rewards} rewards ready to use}}'**
+  /// **'{stamps, plural, =1{1 stamp} other{{stamps} stamps}} and {rewards, plural, =0{your progress to a free drink} =1{1 reward ready to use} other{{rewards} rewards ready to use}}'**
   String deleteLoseStamps(int stamps, int rewards);
 
   /// No description provided for @deleteLoseHistory.
@@ -1633,7 +1645,7 @@ abstract class AppLocalizations {
   /// No description provided for @posMemberStamps.
   ///
   /// In en, this message translates to:
-  /// **'{count} stamps'**
+  /// **'{count, plural, =1{1 stamp} other{{count} stamps}}'**
   String posMemberStamps(int count);
 
   /// No description provided for @posMemberNextFree.

@@ -32,6 +32,7 @@ class MenuItemRow extends ConsumerWidget {
     final soldOut = item.isSoldOut;
     final muted = soldOut ? c.inkDisabled : null;
     return Semantics(
+      button: true,
       enabled: !soldOut,
       child: InkWell(
         onTap: soldOut ? null : onTap,

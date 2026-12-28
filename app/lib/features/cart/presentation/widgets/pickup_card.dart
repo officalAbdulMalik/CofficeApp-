@@ -67,7 +67,9 @@ class _PickupCardState extends ConsumerState<PickupCard> {
               ),
             ],
           ),
-          if (branch.orderingMode == AppOrderingMode.busy)
+          // Only ASAP moves with the queue: a picked time is kept.
+          if (branch.orderingMode == AppOrderingMode.busy &&
+              widget.choice is PickupAsap)
             Text(
               l10n.cartBusyNote,
               style: context.text.bodySmall?.copyWith(color: c.accentText),

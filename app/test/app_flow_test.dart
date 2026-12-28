@@ -2,7 +2,9 @@ import 'package:brewline_app/app.dart';
 import 'package:brewline_app/core/widgets/primary_button.dart';
 import 'package:brewline_app/features/orders/domain/order.dart';
 import 'package:brewline_app/features/queue/presentation/queue_providers.dart';
+import 'package:brewline_app/router/app_router.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,7 +52,7 @@ void main() {
     expect(find.text(l10n.cartTitle), findsOneWidget);
 
     // Guests sign in at checkout and come back to the cart.
-    await tester.tap(find.text(l10n.cartSignInToPay));
+    await tester.tap(find.text(l10n.cartSignInToOrder));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, '3001234567');
     await tester.pump();
@@ -61,7 +63,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
     expect(find.text(l10n.cartTitle), findsOneWidget);
-    expect(find.text(l10n.cartSignInToPay), findsNothing);
+    expect(find.text(l10n.cartSignInToOrder), findsNothing);
 
     // Pay and follow the order.
     await tester.tap(find.byType(PrimaryButton));
@@ -78,6 +80,100 @@ void main() {
 
     // Let the sign-in resend countdown finish.
     await tester.pump(const Duration(seconds: 31));
+  });
+
+  testWidgets('a saved name closes the screen and shows on the account', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: appOverrides(session: sara),
+        child: const BrewlineApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.navAccount));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.accountEdit));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Sara Ali');
+    await tester.pump();
+    await tester.tap(find.text(l10n.commonSave));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.editProfileTitle), findsNothing);
+    expect(find.text(l10n.accountLogOut), findsOneWidget);
+  });
+
+  testWidgets('deleting the account leaves its screen', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: appOverrides(session: sara),
+        child: const BrewlineApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.navAccount));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l10n.accountDelete));
+    await tester.tap(find.text(l10n.accountDelete));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+    await tester.tap(find.text(l10n.deleteConfirm));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.deleteTitle), findsNothing);
+    expect(find.text(l10n.signInPhoneTitle), findsOneWidget);
+  });
+
+  testWidgets('a sheet covers the tab bar', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: appOverrides(session: sara),
+        child: const BrewlineApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.navAccount));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.accountLogOut));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.accountLogOutTitle), findsOneWidget);
+    expect(find.text(l10n.navHome).hitTestable(), findsNothing);
+  });
+
+  testWidgets('a light screen opened from a dark one stays readable', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: appOverrides(session: sara),
+        child: const BrewlineApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(BrewlineApp)),
+    ).read(routerProvider);
+    // What is behind the clock, so dark means white icons.
+    Brightness? iosStatusBar() => SystemChrome.latestStyle?.statusBarBrightness;
+    router.go('/orders/live/216');
+    await tester.pumpAndSettle();
+    expect(iosStatusBar(), Brightness.dark);
+    router.go('/orders/216');
+    await tester.pumpAndSettle();
+    expect(iosStatusBar(), Brightness.light);
   });
 
   testWidgets('staff land on the queue and switch to the counter', (

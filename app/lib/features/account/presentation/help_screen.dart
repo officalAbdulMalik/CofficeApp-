@@ -80,7 +80,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                     vertical: AppSpacing.smd.h,
                   ),
                   children: [
-                    const _BranchContacts(),
+                    _BranchContacts(branchId: order?.branchId),
                     FieldLabel(
                       text: l10n.helpMessageLabel,
                       hint: order == null
@@ -115,14 +115,20 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
   }
 }
 
-/// Phone and map links of the selected branch, where the owner set them.
+/// Phone and map links where the owner set them: of the branch that made the
+/// order, or else the selected one.
 class _BranchContacts extends ConsumerWidget {
-  const _BranchContacts();
+  const _BranchContacts({this.branchId});
+
+  final int? branchId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final branch = ref.watch(selectedBranchProvider);
+    final branches = ref.watch(branchesProvider).value ?? const [];
+    final branch =
+        branches.where((b) => b.id == branchId).firstOrNull ??
+        ref.watch(selectedBranchProvider);
     final phone = branch?.phone;
     final map = Uri.tryParse(branch?.mapUrl ?? '');
     final rows = [

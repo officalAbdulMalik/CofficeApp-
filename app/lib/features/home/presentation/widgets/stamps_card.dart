@@ -34,6 +34,7 @@ class StampsCard extends ConsumerWidget {
             Expanded(
               child: Text(l10n.homeGuestStamps, style: context.text.titleSmall),
             ),
+            SizedBox(width: AppSpacing.smd.w),
             Text(
               l10n.ordersSignIn,
               style: context.text.labelLarge?.copyWith(

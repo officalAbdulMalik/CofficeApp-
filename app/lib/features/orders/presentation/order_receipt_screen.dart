@@ -131,7 +131,7 @@ class _Receipt extends ConsumerWidget {
                   children: [
                     _InfoRow(label: l10n.orderBranch, value: order.branchName),
                     _InfoRow(
-                      label: l10n.orderPaidWith,
+                      label: l10n.orderPayment,
                       value: order.paymentText(l10n),
                     ),
                     _InfoRow(
@@ -193,8 +193,10 @@ class _StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final l10n = context.l10n;
-    final day = orderDayLabel(context, order.pickupAt).toLowerCase();
-    final time = orderTimeLabel(context, order.pickupAt);
+    // When it was handed over, not when it was planned for.
+    final pickedUpAt = order.statusChangedAt ?? order.pickupAt;
+    final day = orderDayLabel(context, pickedUpAt).toLowerCase();
+    final time = orderTimeLabel(context, pickedUpAt);
     final (text, bg, fg, icon) = switch (order.status) {
       OrderStatus.pickedUp => (
         l10n.orderPickedUpAt(day, time),
@@ -208,7 +210,13 @@ class _StatusBanner extends StatelessWidget {
         c.danger,
         Icons.cancel_outlined,
       ),
-      _ => (
+      OrderStatus.ready => (
+        l10n.orderReadyTitle,
+        c.successSoft,
+        c.onSuccessSoft,
+        Icons.check_circle_rounded,
+      ),
+      OrderStatus.received || OrderStatus.making => (
         l10n.orderInProgress,
         c.accentSoft,
         c.onAccentSoft,

@@ -25,6 +25,13 @@ class OnInverse extends StatelessWidget {
           bodySmall: text.bodySmall?.copyWith(color: c.onInverseMuted),
         ),
         iconTheme: theme.iconTheme.copyWith(color: c.onInverse),
+        snackBarTheme: theme.snackBarTheme.copyWith(
+          backgroundColor: c.onInverse,
+          actionTextColor: c.accentText,
+          contentTextStyle: theme.snackBarTheme.contentTextStyle?.copyWith(
+            color: c.inverse,
+          ),
+        ),
       ),
       child: DefaultTextStyle.merge(
         style: TextStyle(color: c.onInverse),

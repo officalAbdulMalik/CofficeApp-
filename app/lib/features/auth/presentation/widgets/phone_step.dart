@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../../../core/network/api_error_message.dart';
-import '../../../../core/theme/app_radius.dart';
-import '../../../../core/theme/app_sizes.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/context_ext.dart';
 import '../../../../core/widgets/field_label.dart';
@@ -21,7 +19,6 @@ class PhoneStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final c = context.colors;
     final failure = error;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,21 +32,14 @@ class PhoneStep extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              constraints: BoxConstraints(
-                minHeight: AppSizes.primaryButtonHeight.h,
-                minWidth: AppSizes.primaryButtonHeight.w,
-              ),
-              alignment: Alignment.center,
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.smd.w),
-              decoration: BoxDecoration(
-                color: c.surface,
-                border: Border.all(color: c.border),
-                borderRadius: BorderRadius.circular(AppRadius.chip.r),
-              ),
-              child: Text(
-                l10n.signInCountryCode,
-                style: context.text.titleSmall,
+            // Drawn like a field, so it is always as tall as the one beside it.
+            IntrinsicWidth(
+              child: InputDecorator(
+                decoration: const InputDecoration(),
+                child: Text(
+                  l10n.signInCountryCode,
+                  style: context.text.titleMedium,
+                ),
               ),
             ),
             SizedBox(width: AppSpacing.sm.w),

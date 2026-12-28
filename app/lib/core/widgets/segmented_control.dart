@@ -14,6 +14,7 @@ class SegmentedControl<T> extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.isAccent = false,
+    this.isExpanded = false,
   });
 
   final List<(T value, String label)> segments;
@@ -22,6 +23,9 @@ class SegmentedControl<T> extends StatelessWidget {
 
   /// Amber selected fill (staff switch) instead of the white tab look.
   final bool isAccent;
+
+  /// Shares the full width equally, for tabs.
+  final bool isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +37,11 @@ class SegmentedControl<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.chip.r),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        mainAxisSize: isExpanded ? MainAxisSize.max : MainAxisSize.min,
         children: [
           for (final (value, label) in segments)
             Flexible(
+              fit: isExpanded ? FlexFit.tight : FlexFit.loose,
               child: _Segment(
                 label: label,
                 isSelected: value == selected,

@@ -38,6 +38,7 @@ abstract final class AppTheme {
       scrim: p.scrim,
     );
 
+    final isDark = p.brightness == Brightness.dark;
     final buttonShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppRadius.button.r),
     );
@@ -163,9 +164,12 @@ abstract final class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: p.inverse,
-        contentTextStyle: text.bodyMedium?.copyWith(color: p.onInverse),
-        actionTextColor: p.accentLight,
+        // Always the opposite of the screen, so it stands out on the bar too.
+        backgroundColor: isDark ? p.ink : p.inverse,
+        contentTextStyle: text.bodyMedium?.copyWith(
+          color: isDark ? p.bg : p.onInverse,
+        ),
+        actionTextColor: isDark ? p.accent : p.accentLight,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.chip.r),

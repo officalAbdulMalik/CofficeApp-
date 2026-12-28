@@ -437,7 +437,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get cartSignInToPay => 'Sign in to pay';
+  String get cartSignInToOrder => 'Sign in to order';
 
   @override
   String get cartEmptyTitle => 'Your cart is empty';
@@ -450,6 +450,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get menuSearchHint => 'Search drinks and food';
+
+  @override
+  String get menuSearchClear => 'Clear search';
 
   @override
   String get menuSoldOutToday => 'Sold out today';
@@ -625,6 +628,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Thanks for ordering with us. Your stamps are on their way.';
 
   @override
+  String get orderPickedUpBodyNoStamps => 'Thanks for ordering with us.';
+
+  @override
   String get orderCancelledTitle => 'Order cancelled';
 
   @override
@@ -655,7 +661,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get orderBranch => 'Branch';
 
   @override
-  String get orderPaidWith => 'Paid with';
+  String get orderPayment => 'Payment';
 
   @override
   String get orderStampsEarned => 'Stamps earned';
@@ -698,13 +704,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String accountRewardsSummary(int stamps, int rewards) {
     String _temp0 = intl.Intl.pluralLogic(
+      stamps,
+      locale: localeName,
+      other: '$stamps stamps',
+      one: '1 stamp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       rewards,
       locale: localeName,
       other: '$rewards rewards ready',
       one: '1 reward ready',
       zero: 'no rewards yet',
     );
-    return '$stamps stamps · $_temp0';
+    return '$_temp0 · $_temp1';
   }
 
   @override
@@ -745,13 +757,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String deleteLoseStamps(int stamps, int rewards) {
     String _temp0 = intl.Intl.pluralLogic(
+      stamps,
+      locale: localeName,
+      other: '$stamps stamps',
+      one: '1 stamp',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
       rewards,
       locale: localeName,
       other: '$rewards rewards ready to use',
       one: '1 reward ready to use',
       zero: 'your progress to a free drink',
     );
-    return '$stamps stamps and $_temp0';
+    return '$_temp0 and $_temp1';
   }
 
   @override
@@ -941,7 +959,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String posMemberStamps(int count) {
-    return '$count stamps';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stamps',
+      one: '1 stamp',
+    );
+    return '$_temp0';
   }
 
   @override

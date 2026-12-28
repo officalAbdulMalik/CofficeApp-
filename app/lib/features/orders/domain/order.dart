@@ -8,11 +8,13 @@ enum OrderStatus {
 
   bool get isActive => this == received || this == making || this == ready;
 
-  /// Index in the customer's 3-step tracker (Received, Making, Ready).
+  /// Index in the customer's 3-step tracker (Received, Making, Ready). One
+  /// past the end once picked up, so every step reads as done.
   int get stepIndex => switch (this) {
     received => 0,
     making => 1,
-    ready || pickedUp => 2,
+    ready => 2,
+    pickedUp => 3,
     cancelled => 0,
   };
 }
@@ -75,6 +77,7 @@ final class Order {
     required this.lines,
     required this.taxMinor,
     this.customerId,
+    this.branchId,
     this.tableLabel,
     this.shelfCode,
     this.statusChangedAt,
@@ -104,6 +107,7 @@ final class Order {
   /// "Table 5" for table orders.
   final String? tableLabel;
   final OrderStatus status;
+  final int? branchId;
   final String branchName;
   final DateTime placedAt;
   final DateTime pickupAt;
@@ -178,6 +182,7 @@ final class Order {
     channel: channel,
     tableLabel: tableLabel,
     status: status ?? this.status,
+    branchId: branchId,
     branchName: branchName,
     placedAt: placedAt,
     pickupAt: pickupAt ?? this.pickupAt,

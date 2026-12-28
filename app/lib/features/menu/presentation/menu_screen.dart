@@ -78,6 +78,13 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.menuSearchHint,
                         prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _search.text.isEmpty
+                            ? null
+                            : IconButton(
+                                tooltip: l10n.menuSearchClear,
+                                onPressed: _search.clear,
+                                icon: const Icon(Icons.close_rounded),
+                              ),
                       ),
                     ),
                   ],

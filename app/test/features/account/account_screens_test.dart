@@ -4,6 +4,7 @@ import 'package:brewline_app/features/account/presentation/delete_account_screen
 import 'package:brewline_app/features/account/data/account_repository.dart';
 import 'package:brewline_app/features/account/presentation/edit_profile_screen.dart';
 import 'package:brewline_app/features/account/presentation/help_screen.dart';
+import 'package:brewline_app/features/branches/presentation/branch_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -65,5 +66,14 @@ void main() {
     final account =
         container.read(accountRepositoryProvider) as SampleAccountRepository;
     expect(account.messages.single, (text: 'No sugar please', orderId: 214));
+  });
+
+  testWidgets('help with an order offers the branch that made it', (
+    tester,
+  ) async {
+    final container = await pumpScreen(tester, const HelpScreen(orderId: 214));
+    container.read(selectedBranchIdProvider.notifier).select(2);
+    await tester.pumpAndSettle();
+    expect(find.text('021 1234567'), findsOneWidget);
   });
 }
