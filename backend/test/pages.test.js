@@ -113,6 +113,12 @@ test('shifts are drafted, published and shown to staff', async () => {
   assert.deepEqual((await nida.get('/staff/shifts')).body.shifts, []);
   await owner.post('/owner/staff/publish', { week: '2026-12-14' }).expect(303);
   assert.equal((await nida.get('/staff/shifts')).body.shifts.length, 1);
+  cafe.setNow('2026-12-17T09:59:00Z');
+  assert.equal((await nida.get('/staff/shifts')).body.shifts.length, 1);
+  // 15:00 in Karachi: the shift is over, so it is no longer a next one.
+  cafe.setNow('2026-12-17T10:00:00Z');
+  assert.deepEqual((await nida.get('/staff/shifts')).body.shifts, []);
+  cafe.setNow('2026-12-16T05:00:00Z');
   assert.equal((await flash(owner.post('/owner/staff/shifts', { ...shift, ends: '06:00' }))).kind, 'bad');
   await owner.post('/owner/staff/shifts', { ...shift, clear: '1' }).expect(303);
   assert.deepEqual((await nida.get('/staff/shifts')).body.shifts, []);

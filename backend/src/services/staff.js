@@ -165,13 +165,14 @@ export async function publishShifts(ctx, branch, monday) {
   ctx.realtime.publish(`branch:${branch.id}`, 'shifts');
 }
 
-/** A person's published shifts from today on, for the staff app. */
+/** A person's published shifts that haven't ended yet, for the staff app. */
 export async function myShifts(ctx, user) {
   const branch = await ctx.db.one('SELECT timezone FROM branches WHERE id = ?', [user.branch_id]);
   if (!branch) return [];
-  const today = zoned(ctx.now(), branch.timezone).date;
+  const { date: today, time } = zoned(ctx.now(), branch.timezone);
   const rows = await ctx.db.all('SELECT * FROM shifts WHERE user_id = ? AND is_published = 1 AND work_date BETWEEN ? AND ? ORDER BY work_date', [user.id, today, addDays(today, 13)]);
-  return rows.map((s) => ({ date: s.work_date, starts: s.starts.slice(0, 5), ends: s.ends.slice(0, 5) }));
+  const isOver = (s) => s.work_date === today && s.ends.slice(0, 5) <= time;
+  return rows.filter((s) => !isOver(s)).map((s) => ({ date: s.work_date, starts: s.starts.slice(0, 5), ends: s.ends.slice(0, 5) }));
 }
 
 export async function setTraining(ctx, taskId, userId, isDone) {
