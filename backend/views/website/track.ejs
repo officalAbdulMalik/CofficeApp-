@@ -1,0 +1,41 @@
+<%- include('../partials/site-head') %>
+<%
+  const steps = [['new', 'Order received'], ['making', 'Being made'], ['ready', 'Ready on the shelf'], ['picked_up', 'Picked up']];
+  const at = steps.findIndex(([s]) => s === order.status);
+%>
+<main class="wrap page" data-order="<%= token %>" data-status="<%= order.status %>">
+  <div>
+    <p class="muted"><%= order.branch.name %></p>
+    <h1>Order <%= order.code %></h1>
+  </div>
+  <section class="card" aria-live="polite">
+    <% if (order.status === 'cancelled') { %>
+      <h2>This order was cancelled</h2>
+      <p class="muted"><%= order.cancel_reason %><%= order.payment.status === 'refunded' ? '. Your money goes back to you at the counter.' : '' %></p>
+    <% } else { %>
+      <% if (order.status === 'ready' && order.shelf_code) { %>
+        <div><p class="muted">Your cup is waiting on shelf</p><p class="shelf num"><%= order.shelf_code %></p></div>
+      <% } else if (at < 2) { %>
+        <div><p class="muted">Ready around</p><p class="shelf num"><%= pickupAt.time %></p></div>
+      <% } %>
+      <ol class="steps">
+        <% steps.forEach(([, label], i) => { const state = i < at || order.status === 'picked_up' ? 'done' : i === at ? 'now' : ''; %>
+          <li class="<%= state %>"<%- state === 'now' ? ' aria-current="step"' : '' %>><i aria-hidden="true"><%= state === 'done' ? '✓' : i + 1 %></i><%= label %></li>
+        <% }) %>
+      </ol>
+    <% } %>
+  </section>
+  <section class="card">
+    <h2>Your order</h2>
+    <% order.lines.forEach((l) => { %>
+      <div class="line-row"><span><%= l.qty %> × <%= l.name %><% if (l.choices.length) { %><br><span class="muted"><%= l.choices.map((c) => c.name).join(', ') %></span><% } %></span><span class="num"><%= money(l.unit_price * l.qty) %></span></div>
+    <% }) %>
+    <div class="line-row total"><span><%= order.payment.status === 'pending' ? 'Pay at pickup' : 'Total' %></span><span class="num"><%= money(order.total) %></span></div>
+    <div class="actions">
+      <a class="btn btn-secondary btn-sm" href="/receipt/<%= token %>">Receipt</a>
+      <a class="btn btn-secondary btn-sm" href="<%= branch.map_url || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(branch.address || branch.area) %>" target="_blank" rel="noopener">Directions</a>
+      <% if (branch.phone) { %><a class="btn btn-secondary btn-sm" href="tel:<%= branch.phone.replace(/[^+\d]/g, '') %>">Call the branch</a><% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/site-foot') %>

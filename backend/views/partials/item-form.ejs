@@ -1,0 +1,29 @@
+<%
+  const v = item ?? { name: '', description: '', longDescription: '', kind: 'hot', categoryId: categories[0]?.id, price: null, prepSeconds: 60, targetMarginBp: 7000, isPopular: false, isActive: true, onApp: true, onWeb: true, onCounter: true, groups: [] };
+  const kinds = [['hot', 'Hot drink'], ['iced', 'Iced drink'], ['tea', 'Tea or matcha'], ['bakery', 'Food'], ['beans', 'Bag of beans']];
+%>
+<form class="compose" method="post" action="<%= withBranch(item ? '/owner/menu/items/' + item.id : '/owner/menu/items') %>">
+  <div class="field"><label for="f-name">Name</label><input id="f-name" name="name" required maxlength="80" value="<%= v.name %>"></div>
+  <div class="field"><label for="f-desc">Short description</label><input id="f-desc" name="description" maxlength="160" value="<%= v.description %>"></div>
+  <div class="field"><label for="f-long">Full description (optional)</label><textarea id="f-long" name="long_description" maxlength="400"><%= v.longDescription %></textarea></div>
+  <div class="row-2">
+    <div class="field"><label for="f-price">Price (<%= brand.currency %>)</label><input id="f-price" name="price" inputmode="decimal" required value="<%= v.price === null ? '' : moneyInput(v.price) %>"></div>
+    <div class="field"><label for="f-target">Target margin (%)</label><input id="f-target" name="target_margin" inputmode="decimal" required value="<%= v.targetMarginBp / 100 %>"></div>
+    <div class="field"><label for="f-cat">Category</label><select id="f-cat" name="category_id"><% categories.forEach((c) => { %><option value="<%= c.id %>"<%= c.id === v.categoryId ? ' selected' : '' %>><%= c.name %></option><% }) %></select></div>
+    <div class="field"><label for="f-kind">Kind</label><select id="f-kind" name="kind"><% kinds.forEach(([k, label]) => { %><option value="<%= k %>"<%= k === v.kind ? ' selected' : '' %>><%= label %></option><% }) %></select></div>
+    <div class="field"><label for="f-prep">Prep time (seconds)</label><input id="f-prep" name="prep_seconds" type="number" min="0" max="3600" required value="<%= v.prepSeconds %>"></div>
+  </div>
+  <fieldset class="checks"><legend>Options</legend>
+    <% groups.forEach((g) => { %><label><input type="checkbox" name="groups" value="<%= g.id %>"<%= v.groups.some((x) => x.id === g.id) ? ' checked' : '' %>> <%= g.name %></label><% }) %>
+  </fieldset>
+  <fieldset class="checks"><legend>Sold on</legend>
+    <label><input type="checkbox" name="on_app" value="1"<%= v.onApp ? ' checked' : '' %>> App</label>
+    <label><input type="checkbox" name="on_web" value="1"<%= v.onWeb ? ' checked' : '' %>> Website</label>
+    <label><input type="checkbox" name="on_counter" value="1"<%= v.onCounter ? ' checked' : '' %>> Counter</label>
+  </fieldset>
+  <fieldset class="checks"><legend>Show</legend>
+    <label><input type="checkbox" name="is_active" value="1"<%= v.isActive ? ' checked' : '' %>> On the menu</label>
+    <label><input type="checkbox" name="is_popular" value="1"<%= v.isPopular ? ' checked' : '' %>> Popular</label>
+  </fieldset>
+  <button class="btn <%= item ? 'btn-secondary' : 'btn-primary' %>" type="submit"><%= item ? 'Save item' : 'Add item' %></button>
+</form>

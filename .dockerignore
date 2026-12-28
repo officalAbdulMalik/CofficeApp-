@@ -1,0 +1,6 @@
+.git
+app
+docs
+**/node_modules
+**/.env
+**/.env.*

@@ -1,0 +1,28 @@
+{
+  "name": "brewline-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Brewline Node.js backend: REST API, live updates, café website and owner panel.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "migrate": "node --env-file-if-exists=.env src/db/migrate.js",
+    "setup": "node --env-file-if-exists=.env src/db/setup.js",
+    "seed": "node --env-file-if-exists=.env src/db/seed.js",
+    "test": "node --test --test-concurrency=1 \"test/**/*.test.js\""
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mysql2": "^3.27.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}

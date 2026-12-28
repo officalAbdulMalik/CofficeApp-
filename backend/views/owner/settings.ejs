@@ -1,0 +1,87 @@
+<%- include('../partials/owner-head') %>
+<%
+  const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const roles = [['staff', 'Barista'], ['manager', 'Manager'], ['owner', 'Owner']];
+%>
+<div class="page-head"><div><h1>Settings</h1><p>Brand, branches, staff accounts and your password</p></div></div>
+<div class="grid grid-2-even">
+  <section class="card panel">
+    <h2>Brand</h2>
+    <form class="compose" method="post" action="<%= withBranch('/owner/settings/brand') %>">
+      <div class="row-2">
+        <div class="field"><label for="b-name">Café name</label><input id="b-name" name="name" required maxlength="80" value="<%= brand.name %>"></div>
+        <div class="field"><label for="b-short">Short name, shown with the branch</label><input id="b-short" name="shortName" maxlength="40" value="<%= brand.shortName %>"></div>
+        <div class="field"><label for="b-city">City</label><input id="b-city" name="city" maxlength="60" value="<%= brand.city %>"></div>
+        <div class="field"><label for="b-tax">Tax added to prices (%)</label><input id="b-tax" name="taxRate" inputmode="decimal" required value="<%= brand.taxRateBp / 100 %>"></div>
+        <div class="field"><label for="b-accent">Website accent color</label><input id="b-accent" name="accentColor" placeholder="#C8742B" maxlength="7" value="<%= brand.accentColor %>"></div>
+        <div class="field"><label for="b-beans">Beans subscription discount (%)</label><input id="b-beans" name="beansDiscount" inputmode="decimal" required value="<%= brand.beansDiscountBp / 100 %>"></div>
+        <div class="field"><label for="b-ios">App Store link</label><input id="b-ios" name="appStoreUrl" type="url" maxlength="300" value="<%= brand.appStoreUrl %>"></div>
+        <div class="field"><label for="b-android">Google Play link</label><input id="b-android" name="playStoreUrl" type="url" maxlength="300" value="<%= brand.playStoreUrl %>"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Save brand</button>
+    </form>
+  </section>
+  <section class="card panel">
+    <h2>Services</h2>
+    <div class="check-row"><span>Currency<br><span class="muted small">Set in brand.json before the first order</span></span><strong><%= brand.currency %></strong></div>
+    <div class="check-row"><span>Payments<br><span class="muted small">Customers pay cash, card or QR when they pick up</span></span><span class="pill pill-ok">Pay at pickup</span></div>
+    <div class="check-row"><span>SMS sign-in codes<br><span class="muted small"><%= hasSms || hasWhatsapp ? 'Real codes are sent' : 'Test mode: every customer code is 1234' %></span></span><span class="pill <%= hasSms || hasWhatsapp ? 'pill-ok' : 'pill-bad' %>"><%= hasSms || hasWhatsapp ? 'On' : 'Not set up' %></span></div>
+    <div class="check-row"><span>WhatsApp campaigns</span><span class="pill <%= hasWhatsapp ? 'pill-ok' : 'pill-plain' %>"><%= hasWhatsapp ? 'On' : 'Not set up' %></span></div>
+    <h2 style="margin-top: var(--s-lg)">Your password</h2>
+    <form class="compose" method="post" action="<%= withBranch('/owner/settings/password') %>">
+      <div class="row-2">
+        <div class="field"><label for="p-current">Current password</label><input id="p-current" name="current" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="p-next">New password</label><input id="p-next" name="next" type="password" autocomplete="new-password" minlength="8" required></div>
+      </div>
+      <button class="btn btn-secondary" type="submit">Change password</button>
+    </form>
+  </section>
+</div>
+
+<section class="card panel" style="margin-top: var(--s-md)">
+  <h2>Staff accounts</h2>
+  <p class="muted small" style="margin-bottom: var(--s-sm)">Baristas and managers sign in to the app with their phone number and PIN, and use the same PIN to clock in. Managers and owners sign in here with email and password.</p>
+  <% [...accounts, null].forEach((a) => { const k = a ? a.id : 'new'; %>
+    <details class="account"<%= a ? '' : ' id="new-account"' %>>
+      <summary class="check-row"><span><strong><%= a ? a.name : 'Add an account' %></strong><% if (a) { %><br><span class="muted small"><%= roles.find(([r]) => r === a.role)[1] %><%= a.area && a.role !== 'owner' ? ' · ' + a.area : '' %><%= a.phone ? ' · ' + a.phone : '' %></span><% } %></span><span class="btn btn-secondary btn-sm" aria-hidden="true"><%= a ? 'Edit' : 'Add' %></span></summary>
+      <form class="compose" method="post" action="<%= withBranch('/owner/settings/accounts' + (a ? '/' + a.id : '')) %>">
+        <div class="row-2">
+          <div class="field"><label for="a<%= k %>-name">Name</label><input id="a<%= k %>-name" name="name" required maxlength="80" value="<%= a ? a.name : '' %>"></div>
+          <div class="field"><label for="a<%= k %>-role">Role</label><select id="a<%= k %>-role" name="role"><% roles.forEach(([r, label]) => { %><option value="<%= r %>"<%= a && a.role === r ? ' selected' : '' %>><%= label %></option><% }) %></select></div>
+          <div class="field"><label for="a<%= k %>-branch">Branch</label><select id="a<%= k %>-branch" name="branch_id"><% branches.forEach((b) => { %><option value="<%= b.id %>"<%= a && a.branch_id === b.id ? ' selected' : '' %>><%= b.area %></option><% }) %></select></div>
+          <div class="field"><label for="a<%= k %>-phone">Phone, for the app</label><input id="a<%= k %>-phone" name="phone" type="tel" value="<%= a && a.phone ? a.phone : '' %>" placeholder="<%= brand.countryCode %> …"></div>
+          <div class="field"><label for="a<%= k %>-pin"><%= a && a.pin_hash ? 'New 4-digit PIN (optional)' : '4-digit PIN' %></label><input id="a<%= k %>-pin" name="pin" inputmode="numeric" pattern="\d{4}" maxlength="4" autocomplete="off"></div>
+          <div class="field"><label for="a<%= k %>-email">Email, for this panel</label><input id="a<%= k %>-email" name="email" type="email" value="<%= a && a.email ? a.email : '' %>"></div>
+          <div class="field"><label for="a<%= k %>-password"><%= a && a.password_hash ? 'New password (optional)' : 'Password' %></label><input id="a<%= k %>-password" name="password" type="password" minlength="8" autocomplete="new-password"></div>
+        </div>
+        <div class="chips"><button class="btn btn-primary btn-sm" type="submit"><%= a ? 'Save account' : 'Add account' %></button>
+          <% if (a && a.id !== user.id) { %><button class="btn btn-danger btn-sm" type="submit" formnovalidate formaction="<%= withBranch('/owner/settings/accounts/' + a.id + '/remove') %>" data-confirm="Remove <%= a.name %>? They can’t sign in any more.">Remove account</button><% } %></div>
+      </form>
+    </details>
+  <% }) %>
+</section>
+
+<section class="card panel" style="margin-top: var(--s-md)">
+  <h2>Branches</h2>
+  <% [...branches, null].forEach((b) => { const k = b ? b.id : 'new'; const h = b ? b.hours : Array(7).fill({ open: '08:00', close: '20:00' }); %>
+    <details class="account">
+      <summary class="check-row"><span><strong><%= b ? b.area : 'Add a branch' %></strong><% if (b) { %><br><span class="muted small"><%= b.address || 'No address yet' %></span><% } %></span><span class="btn btn-secondary btn-sm" aria-hidden="true"><%= b ? 'Edit' : 'Add' %></span></summary>
+      <form class="compose" method="post" action="<%= withBranch('/owner/settings/branches' + (b ? '/' + b.id : '')) %>">
+        <div class="row-2">
+          <div class="field"><label for="r<%= k %>-area">Branch name</label><input id="r<%= k %>-area" name="area" required maxlength="80" value="<%= b ? b.area : '' %>"></div>
+          <div class="field"><label for="r<%= k %>-address">Address</label><input id="r<%= k %>-address" name="address" maxlength="200" value="<%= b ? b.address : '' %>"></div>
+          <div class="field"><label for="r<%= k %>-phone">Phone</label><input id="r<%= k %>-phone" name="phone" type="tel" maxlength="30" value="<%= b ? b.phone : '' %>"></div>
+          <div class="field"><label for="r<%= k %>-map">Map link (optional)</label><input id="r<%= k %>-map" name="map_url" type="url" maxlength="300" value="<%= b && !b.mapUrl.includes('/maps/search/') ? b.mapUrl : '' %>"></div>
+          <div class="field"><label for="r<%= k %>-tz">Timezone</label><input id="r<%= k %>-tz" name="timezone" required value="<%= b ? b.timezone : branch.timezone %>"></div>
+          <div class="field"><label for="r<%= k %>-bar">Baristas at the bar, for wait times</label><input id="r<%= k %>-bar" name="baristas" type="number" min="0.5" max="20" step="0.5" required value="<%= b ? b.capacity / 300 : 2 %>"></div>
+        </div>
+        <fieldset class="hours"><legend>Opening hours. Clear both times to stay closed that day.</legend>
+          <% weekdays.forEach((day, i) => { %><div><span><%= day %></span><input type="time" name="open_<%= i %>" aria-label="<%= day %> opens" value="<%= h[i] ? h[i].open : '' %>"><input type="time" name="close_<%= i %>" aria-label="<%= day %> closes" value="<%= h[i] ? h[i].close : '' %>"></div><% }) %>
+        </fieldset>
+        <div class="checks"><label><input type="checkbox" name="is_open" value="1"<%= !b || b.isManuallyOpen ? ' checked' : '' %>> Open for business (untick to close temporarily)</label></div>
+        <button class="btn btn-primary btn-sm" type="submit"><%= b ? 'Save branch' : 'Add branch' %></button>
+      </form>
+    </details>
+  <% }) %>
+</section>
+<%- include('../partials/owner-foot') %>

@@ -19,10 +19,7 @@ void main() {
       data: {'code': '1234'},
       options: Options(headers: {'Authorization': 'Bearer abc'}),
     );
-    await expectLater(
-      dio.get<Object?>('/me'),
-      throwsA(isA<DioException>()),
-    );
+    await expectLater(dio.get<Object?>('/me'), throwsA(isA<DioException>()));
 
     expect(lines, ['200 POST /auth/otp/verify', '422 GET /me']);
   });

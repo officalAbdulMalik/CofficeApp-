@@ -1,0 +1,85 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Menu &amp; prices</h1>
+    <% const below = items.filter((i) => i.isActive && i.status === 'below').length; %>
+    <p><%= below === 0 ? 'Every item meets its target margin' : `${below} item${below === 1 ? '' : 's'} below target margin` %></p>
+  </div>
+  <div class="chips">
+    <a class="btn btn-secondary" href="<%= withBranch('/owner/menu/options') %>">Options &amp; categories</a>
+    <a class="btn btn-primary" href="<%= withBranch('/owner/menu?item=new') %>">Add item</a>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Item</th><th class="r">Price</th><th class="r">Cost</th><th class="r">Margin</th></tr></thead>
+        <tbody>
+          <% items.forEach((item) => { %>
+            <tr class="<%= selected && item.id === selected.id ? 'selected' : '' %>">
+              <td><a class="row-link" href="<%= withBranch('/owner/menu?item=' + item.id) %>#item"><%= item.name %></a><br><span class="muted small"><%= item.category %></span>
+                <% if (!item.isActive) { %><span class="pill pill-plain">Hidden</span><% } else if (item.soldOut) { %><span class="pill pill-bad">Sold out</span><% } %></td>
+              <td class="r num"><%= money(item.price) %></td>
+              <td class="r num"><%= item.status === 'none' ? '—' : money(item.cost) %></td>
+              <td class="r"><% if (item.status === 'none') { %><span class="pill pill-plain">No recipe</span><% } else { %>
+                <span class="pill <%= item.status === 'below' ? 'pill-bad' : item.status === 'near' ? 'pill-warn' : 'pill-ok' %> num"><%= item.status === 'below' ? '↓ ' : '' %><%= pct(item.marginBp) %></span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="stack" id="item">
+    <% if (isNew || !selected) { %>
+      <section class="card panel"><h2>New item</h2><%- include('../partials/item-form', { item: null }) %></section>
+    <% } else { %>
+      <section class="card panel">
+        <div class="panel-head">
+          <h2><%= selected.name %></h2>
+          <form method="post" action="<%= withBranch('/owner/menu/items/' + selected.id + '/sold-out') %>">
+            <input type="hidden" name="sold_out" value="<%= selected.soldOut ? 0 : 1 %>">
+            <button class="btn btn-secondary btn-sm" type="submit"><%= selected.soldOut ? 'Back on sale' : 'Mark sold out' %></button>
+          </form>
+        </div>
+        <% if (selected.status === 'none') { %>
+          <p class="callout">Add a recipe below to see the cost and margin.</p>
+        <% } else { %>
+          <div class="kv"><span>Cost (medium)</span><span class="num"><%= money(selected.cost) %></span></div>
+          <div class="kv"><span>Price</span><span class="num"><%= money(selected.price) %></span></div>
+          <div class="kv"><span>Margin · target <%= pct(selected.targetMarginBp) %></span><span class="num"><%= pct(selected.marginBp) %></span></div>
+          <% if (selected.status === 'below') { %>
+            <div class="callout bad" style="margin: var(--s-md) 0">Suggested price <strong class="num"><%= money(selected.suggestedPrice) %></strong> brings this back to target.</div>
+            <form method="post" action="<%= withBranch('/owner/menu/items/' + selected.id + '/price') %>">
+              <button class="btn btn-primary" type="submit" style="width: 100%">Set price to suggested</button>
+            </form>
+          <% } %>
+        <% } %>
+      </section>
+
+      <section class="card panel">
+        <h2>Recipe</h2>
+        <form class="compose" method="post" action="<%= withBranch('/owner/menu/items/' + selected.id + '/recipe') %>">
+          <p class="muted small">For a medium. Bigger and smaller sizes scale by themselves. Clear an amount to remove the line.</p>
+          <% [...selected.lines, null, null].forEach((line, i) => { %>
+            <div class="recipe-edit">
+              <select name="ingredient_id" aria-label="Ingredient <%= i + 1 %>">
+                <option value="">Add an ingredient</option>
+                <% ingredients.forEach((g) => { %><option value="<%= g.id %>"<%= line && line.ingredient.id === g.id ? ' selected' : '' %>><%= g.name %> (<%= g.unit %>)</option><% }) %>
+              </select>
+              <input name="qty" inputmode="numeric" aria-label="Amount <%= i + 1 %>" value="<%= line ? line.qty : '' %>">
+              <span class="num"><%= line ? money(line.cost) : '' %></span>
+            </div>
+          <% }) %>
+          <button class="btn btn-secondary" type="submit">Save recipe</button>
+        </form>
+      </section>
+
+      <section class="card panel"><h2>Edit item</h2><%- include('../partials/item-form', { item: selected }) %></section>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/owner-foot') %>

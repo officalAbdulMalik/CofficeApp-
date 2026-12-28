@@ -50,12 +50,17 @@ class _LoadingSkeletonState extends State<LoadingSkeleton>
         animation: _pulse,
         builder: (context, _) {
           final fill = Color.lerp(c.track, c.surfaceMuted, _pulse.value)!;
-          return Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (var i = 0; i < widget.itemCount; i++)
-                _SkeletonRow(fill: fill),
-            ],
+          // Placeholders may be taller than a short slot (small phone,
+          // large text); clip them instead of overflowing.
+          return SingleChildScrollView(
+            physics: const NeverScrollableScrollPhysics(),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < widget.itemCount; i++)
+                  _SkeletonRow(fill: fill),
+              ],
+            ),
           );
         },
       ),

@@ -1,0 +1,71 @@
+/* Brewline design tokens (INSTRUCTIONS.md §4), shared by the website and owner panel. */
+
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/BricolageGrotesque-ExtraBold.ttf') format('truetype'); font-weight: 800; font-display: swap; }
+@font-face { font-family: 'Bricolage Grotesque'; src: url('/fonts/BricolageGrotesque-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+
+:root {
+  --bg: #FBFAF8;
+  --bg-panel: #F6F3EF;
+  --surface: #FFFFFF;
+  --ink: #1F1A17;
+  --ink-muted: #5C534D;
+  --border: #ECE6DF;
+  --accent: #C8742B;
+  --accent-light: #F2B872;
+  --accent-soft: #F6E7D6;
+  --accent-text: #9A5418;
+  --success: #2F6B55;
+  --success-soft: #E6F1EC;
+  --danger: #8C3B2E;
+  --danger-soft: #FBE9E6;
+
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --body: 'Inter', system-ui, sans-serif;
+
+  --r-card: 18px;
+  --r-button: 16px;
+  --r-chip: 12px;
+  --r-pill: 99px;
+
+  --s-xxs: 2px; --s-xs: 4px; --s-sm: 8px; --s-smd: 12px; --s-md: 16px;
+  --s-mdl: 20px; --s-lg: 24px; --s-xl: 32px; --s-xxl: 48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--body); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--bg); }
+img { max-width: 100%; display: block; }
+a { color: var(--accent-text); }
+h1, h2, h3, h4 { font-family: var(--display); font-weight: 800; letter-spacing: -0.5px; line-height: 1.1; margin: 0; }
+p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--ink-muted); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-sm);
+  min-height: 48px; padding: 0 var(--s-mdl); border-radius: var(--r-button);
+  font: 600 15px/1 var(--body); text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; transition: transform .1s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--ink); color: #fff; }
+.btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+.btn-on-dark { background: var(--accent-light); color: var(--ink); }
+.btn-sm { min-height: 44px; padding: 0 var(--s-md); font-size: 14px; border-radius: var(--r-chip); }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-pill); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.pill-ok { background: var(--success-soft); color: var(--success); }
+.pill-bad { background: var(--danger-soft); color: var(--danger); }
+.pill-warn { background: var(--accent-soft); color: var(--accent-text); }
+.pill-plain { background: var(--bg-panel); color: var(--ink-muted); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }

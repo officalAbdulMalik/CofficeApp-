@@ -93,25 +93,27 @@ class _UsualCard extends StatelessWidget {
     final l10n = context.l10n;
     return BrewCard(
       tone: BrewCardTone.inverse,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.galleryYourUsual.toUpperCase(),
-            style: context.text.labelSmall?.copyWith(
-              color: context.colors.onInverseMuted,
-              letterSpacing: 0.6,
+      child: Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.galleryYourUsual.toUpperCase(),
+              style: context.text.labelSmall?.copyWith(
+                color: context.colors.onInverseMuted,
+                letterSpacing: 0.6,
+              ),
             ),
-          ),
-          SizedBox(height: AppSpacing.xs.h),
-          Text(l10n.galleryUsualItem, style: context.text.headlineSmall),
-          SizedBox(height: AppSpacing.md.h),
-          PrimaryButton(
-            label: l10n.galleryOrderAgain,
-            tone: PrimaryButtonTone.inverse,
-            onPressed: () {},
-          ),
-        ],
+            SizedBox(height: AppSpacing.xs.h),
+            Text(l10n.galleryUsualItem, style: context.text.headlineSmall),
+            SizedBox(height: AppSpacing.md.h),
+            PrimaryButton(
+              label: l10n.galleryOrderAgain,
+              tone: PrimaryButtonTone.inverse,
+              onPressed: () {},
+            ),
+          ],
+        ),
       ),
     );
   }

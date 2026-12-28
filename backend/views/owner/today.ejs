@@ -1,0 +1,91 @@
+<%- include('../partials/owner-head') %>
+<div class="page-head">
+  <div>
+    <h1>Today</h1>
+    <p><%= branch.name %> <%= branch.area %> · <%= branch.isOpen ? `open, ${branch.waitMinutes} min wait` : 'closed right now' %></p>
+  </div>
+  <div class="chips">
+    <a class="btn btn-secondary" href="<%= withBranch('/owner/orders') %>">See orders</a>
+    <a class="btn btn-primary" href="<%= withBranch('/owner/close-day') %>">Close the day</a>
+  </div>
+</div>
+
+<form class="card panel mode-row" method="post" action="<%= withBranch('/owner/mode') %>">
+  <div><strong>App orders</strong><br><span class="muted"><%= { on: 'Customers can order ahead as normal.', busy: 'New app orders get 10 extra minutes.', off: 'App and website orders are paused. The counter still works.' }[branch.orderingMode] %></span></div>
+  <fieldset class="radio-chips"><legend class="visually-hidden">App orders</legend>
+    <% [['on', 'On'], ['busy', 'Busy'], ['off', 'Off']].forEach(([value, label]) => { %>
+      <label><input type="radio" name="mode" value="<%= value %>"<%= branch.orderingMode === value ? ' checked' : '' %> data-autosubmit><span><%= label %></span></label>
+    <% }) %>
+  </fieldset>
+  <noscript><button class="btn btn-secondary btn-sm" type="submit">Save</button></noscript>
+</form>
+
+<div class="grid grid-3" style="margin-bottom: var(--s-md)">
+  <% stats.forEach((s) => { %>
+    <div class="card panel stat">
+      <div class="label"><%= s.label %></div>
+      <div class="value num"><%= s.money ? money(s.value) : (s.valueBp !== undefined ? pct(s.valueBp) : s.value) %></div>
+      <% if (s.changeBp === null) { %>
+        <div class="change muted">Nothing to compare with last week yet</div>
+      <% } else { %>
+        <div class="change <%= s.changeBp >= 0 ? 'up' : 'down' %>">
+          <%= s.points ? `${s.changeBp >= 0 ? '+' : '−'}${Math.abs(s.changeBp / 100).toFixed(1)} pts` : signedPct(s.changeBp) %> vs last week by this time
+        </div>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="panel-head">
+      <h2>To do today</h2>
+      <span class="pill pill-plain"><%= todos.length %></span>
+    </div>
+    <% if (todos.length === 0) { %>
+      <p class="callout good">All clear. Stock, prices and shifts look fine.</p>
+    <% } %>
+    <% todos.forEach((t) => { %>
+      <div class="todo">
+        <span class="todo-icon <%= t.kind %>" aria-hidden="true"><%= { stock: '▾', margin: '%', staff: '☺', message: '✉' }[t.kind] %></span>
+        <div class="todo-text"><strong><%= t.title %></strong><span><%= t.detail %></span></div>
+        <a class="btn btn-secondary btn-sm" href="<%= t.href %>"><%= t.action %></a>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="card panel">
+    <h2>Best sellers</h2>
+    <% if (sellers.length === 0) { %><p class="muted">No sales yet today.</p><% } else { %>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Item</th><th class="r">Sold</th><th class="r">Profit each</th></tr></thead>
+        <tbody>
+          <% sellers.forEach((s) => { %>
+            <tr><td><%= s.name %></td><td class="r num"><%= s.cups %></td><td class="r num"><%= money(s.profitPerCup) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</div>
+
+<section class="card panel" style="margin-top: var(--s-md)">
+  <div class="panel-head">
+    <h2>Orders by hour</h2>
+    <div class="legend"><span><i style="background: var(--accent)"></i>Today</span><span><i style="border: 1.5px dashed #CDBFB2"></i>Last week</span></div>
+  </div>
+  <div class="chart" role="img" aria-label="Orders by hour: <%= hours.map((h) => `${h.hour}:00 ${h.orders}`).join(', ') %>">
+    <% hours.forEach((h) => { %>
+      <div class="bar-col" title="<%= h.hour %>:00 · <%= h.orders %> orders (last week <%= h.lastWeek %>)">
+        <div class="bars">
+          <div class="bar-ghost" style="height: <%= (h.lastWeek / peak * 100).toFixed(1) %>%"></div>
+          <div class="bar" style="height: <%= (h.orders / peak * 100).toFixed(1) %>%"></div>
+        </div>
+        <small class="num"><%= h.hour %></small>
+      </div>
+    <% }) %>
+  </div>
+</section>
+<%- include('../partials/owner-foot') %>

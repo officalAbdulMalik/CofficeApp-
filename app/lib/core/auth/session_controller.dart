@@ -29,6 +29,11 @@ class SessionController extends Notifier<Session?> {
 
   Future<void> signIn(Session session, {required String token}) async {
     await ref.read(tokenStoreProvider).write(token);
+    await update(session);
+  }
+
+  /// Keeps the token and changes the cached profile, e.g. after a rename.
+  Future<void> update(Session session) async {
     await ref
         .read(keyValueStoreProvider)
         .setString(StorageKeys.session, jsonEncode(session.toJson()));

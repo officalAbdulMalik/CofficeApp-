@@ -8,10 +8,7 @@ final class FakeReply {
   const FakeReply(this.status, [this.body = const <String, Object?>{}])
     : isConnectionError = false;
 
-  const FakeReply.offline()
-    : status = 0,
-      body = null,
-      isConnectionError = true;
+  const FakeReply.offline() : status = 0, body = null, isConnectionError = true;
 
   final int status;
   final Object? body;

@@ -43,6 +43,8 @@ class ConfirmSheet extends StatelessWidget {
   }) async {
     final confirmed = await showModalBottomSheet<bool>(
       context: context,
+      // Above the tab bar, so nothing behind the sheet can be tapped.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (_) => ConfirmSheet(

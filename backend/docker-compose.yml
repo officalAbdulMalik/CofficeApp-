@@ -1,0 +1,36 @@
+# The whole server with its own MySQL: docker compose up -d --build
+# Settings come from backend/.env (see .env.example).
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: brewline
+      MYSQL_USER: brewline
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      # Over TCP: MySQL's first-run setup server listens on the socket only.
+      test: mysqladmin ping -h 127.0.0.1 -u brewline -p"$$MYSQL_PASSWORD" --silent
+      interval: 5s
+      retries: 30
+  web:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: mysql://brewline:${DB_PASSWORD}@db:3306/brewline
+      DATABASE_PRIVATE_NETWORK: "true"
+      PORT: "3000"
+      BRAND_FILE: ""
+    ports:
+      - "${PORT:-3000}:3000"
+volumes:
+  db:

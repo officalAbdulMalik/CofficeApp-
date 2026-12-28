@@ -31,40 +31,43 @@ class SectionRow extends StatelessWidget {
     final c = context.colors;
     final sub = subtitle;
     return MergeSemantics(
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
-          padding: EdgeInsets.symmetric(vertical: AppSpacing.smd.h),
-          decoration: BoxDecoration(
-            border: showDivider
-                ? Border(bottom: BorderSide(color: c.divider))
-                : null,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: context.text.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w600,
+      child: Semantics(
+        button: onTap != null,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: AppSizes.touchTarget),
+            padding: EdgeInsets.symmetric(vertical: AppSpacing.smd.h),
+            decoration: BoxDecoration(
+              border: showDivider
+                  ? Border(bottom: BorderSide(color: c.divider))
+                  : null,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: context.text.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    if (sub != null) Text(sub, style: context.text.bodySmall),
-                  ],
-                ),
-              ),
-              SizedBox(width: AppSpacing.smd.w),
-              trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
-                    size: AppSizes.icon.r,
-                    color: c.inkSubtle,
+                      if (sub != null) Text(sub, style: context.text.bodySmall),
+                    ],
                   ),
-            ],
+                ),
+                SizedBox(width: AppSpacing.smd.w),
+                trailing ??
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      size: AppSizes.icon.r,
+                      color: c.inkSubtle,
+                    ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,0 +1,95 @@
+<%- include('../partials/owner-head') %>
+<% const gaps = days.filter((d) => d.gap).length; %>
+<div class="page-head">
+  <div>
+    <h1>Staff</h1>
+    <p>Week of <%= monday %> · <%= gaps === 0 ? 'every day is covered' : `${gaps} day${gaps === 1 ? '' : 's'} short at peak` %></p>
+  </div>
+  <div class="chips">
+    <a class="btn btn-secondary" href="<%= withBranch('/owner/staff?week=' + prevWeek) %>">Week before</a>
+    <a class="btn btn-secondary" href="<%= withBranch('/owner/staff?week=' + nextWeek) %>">Week after</a>
+    <form method="post" action="<%= withBranch('/owner/staff/publish') %>">
+      <input type="hidden" name="week" value="<%= monday %>">
+      <button class="btn btn-primary" type="submit"<%= unpublished === 0 ? ' disabled' : '' %>><%= unpublished === 0 ? 'Published' : `Publish ${unpublished} shift${unpublished === 1 ? '' : 's'}` %></button>
+    </form>
+  </div>
+</div>
+
+<section class="card panel" style="margin-bottom: var(--s-md)">
+  <h2>Shifts</h2>
+  <% if (people.length === 0) { %><p class="muted">No staff at this branch yet. Add them in Settings.</p><% } else { %>
+  <div class="table-wrap">
+    <table class="data shift-grid">
+      <thead><tr><th>Person</th><% days.forEach((d) => { %><th><%= d.day %><br><span class="muted small"><%= d.date.slice(8) %></span></th><% }) %></tr></thead>
+      <tbody>
+        <% people.forEach((p) => { %>
+          <tr>
+            <td><strong><%= p.name %></strong><br><span class="muted small"><%= p.role %></span></td>
+            <% p.shifts.forEach((s, i) => { %><td><button type="button" class="shift num<%= s ? (s.isPublished ? '' : ' draft') : ' off' %>" data-shift data-user="<%= p.id %>" data-name="<%= p.name %>" data-day="<%= days[i].day %> <%= days[i].date %>" data-date="<%= days[i].date %>" data-starts="<%= s ? s.starts : '' %>" data-ends="<%= s ? s.ends : '' %>" aria-label="<%= p.name %>, <%= days[i].day %>: <%= s ? `${s.starts} to ${s.ends}${s.isPublished ? '' : ', not published'}` : 'off' %>"><%= s ? `${s.starts}–${s.ends}` : 'Off' %></button></td><% }) %>
+          </tr>
+        <% }) %>
+        <tr class="forecast">
+          <td><strong>Busiest hour</strong><br><span class="muted">orders · on / needed</span></td>
+          <% days.forEach((d) => { %>
+            <td class="num<%= d.gap ? ' gap' : '' %>"><%= d.forecast %> · <%= d.peakCover %>/<%= d.needed %><%= d.gap ? ' ⚠' : '' %></td>
+          <% }) %>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small" style="margin-top: var(--s-sm)">Tap a day to change it. Dashed shifts aren’t published yet. The busiest hour is the average of the last four weeks.</p>
+  <% } %>
+</section>
+
+<div class="grid grid-3">
+  <section class="card panel">
+    <h2>Clock-ins today</h2>
+    <% people.forEach((p) => { %>
+      <div class="check-row">
+        <span><%= p.name %></span>
+        <% if (p.status === 'in') { %><span class="pill pill-ok num">In since <%= p.at %></span>
+        <% } else if (p.status === 'done') { %><span class="pill pill-plain num">Left <%= p.at %></span>
+        <% } else if (p.status === 'late') { %><span class="pill pill-bad num">Late, due <%= p.at %></span>
+        <% } else if (p.status === 'due') { %><span class="pill pill-warn num">Due <%= p.at %></span>
+        <% } else { %><span class="pill pill-plain">Off today</span><% } %>
+      </div>
+    <% }) %>
+  </section>
+
+  <section class="card panel">
+    <div class="panel-head"><h2>Tip pool this week</h2><strong class="num"><%= money(tips.pool) %></strong></div>
+    <% tips.split.forEach((t) => { %>
+      <div class="check-row"><span><%= t.name %> <span class="muted num">· <%= t.hours %> h</span></span><strong class="num"><%= money(t.amount) %></strong></div>
+    <% }) %>
+    <p class="muted small">Split by clocked hours.</p>
+  </section>
+
+  <section class="card panel">
+    <h2>Training</h2>
+    <% training.forEach((t) => { const count = t.done.filter((d) => d.isDone).length; %>
+      <details class="training"><summary class="check-row"><span><%= t.name %></span><span class="num"><span class="meter" aria-hidden="true"><i style="width: <%= t.total ? (count / t.total * 100).toFixed(0) : 0 %>%"></i></span><%= count %>/<%= t.total %></span></summary>
+        <% t.done.forEach((d) => { %>
+          <form method="post" action="<%= withBranch('/owner/staff/training') %>">
+            <input type="hidden" name="week" value="<%= monday %>"><input type="hidden" name="task_id" value="<%= t.id %>"><input type="hidden" name="user_id" value="<%= d.id %>"><input type="hidden" name="done" value="<%= d.isDone ? 0 : 1 %>">
+            <button class="btn btn-secondary btn-sm" type="submit" aria-pressed="<%= d.isDone %>"><%= d.isDone ? '✓ ' : '' %><%= d.name %></button>
+          </form>
+        <% }) %>
+      </details>
+    <% }) %>
+  </section>
+</div>
+
+<dialog id="shift-dialog" class="card panel" aria-labelledby="shift-title">
+  <form class="compose" method="post" action="<%= withBranch('/owner/staff/shifts') %>">
+    <h2 id="shift-title"></h2>
+    <input type="hidden" name="week" value="<%= monday %>"><input type="hidden" name="user_id"><input type="hidden" name="date">
+    <div class="row-2">
+      <div class="field"><label for="starts">Starts</label><input id="starts" name="starts" type="time" required></div>
+      <div class="field"><label for="ends">Ends</label><input id="ends" name="ends" type="time" required></div>
+    </div>
+    <button class="btn btn-primary" type="submit">Save shift</button>
+    <button class="btn btn-secondary" type="submit" name="clear" value="1" formnovalidate>Day off</button>
+    <button class="btn btn-secondary" type="button" data-close>Cancel</button>
+  </form>
+</dialog>
+<%- include('../partials/owner-foot') %>

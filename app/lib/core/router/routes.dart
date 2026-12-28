@@ -41,9 +41,58 @@ abstract final class AppRoutes {
   static const orders = AppRoute('orders', '/orders', RouteAccess.customer);
   static const account = AppRoute('account', '/account', RouteAccess.customer);
 
+  /// Customize a menu item; pushed over the tabs.
+  static const menuItem = AppRoute(
+    'menuItem',
+    '/menu/item/:itemId',
+    RouteAccess.customer,
+  );
+  static const cart = AppRoute('cart', '/menu/cart', RouteAccess.customer);
+  static const orderReceipt = AppRoute(
+    'orderReceipt',
+    '/orders/:orderId',
+    RouteAccess.customer,
+  );
+  static const orderStatus = AppRoute(
+    'orderStatus',
+    '/orders/live/:orderId',
+    RouteAccess.customer,
+  );
+  static const rewards = AppRoute(
+    'rewards',
+    '/account/rewards',
+    RouteAccess.signedIn,
+  );
+  static const editProfile = AppRoute(
+    'editProfile',
+    '/account/edit',
+    RouteAccess.signedIn,
+  );
+
+  /// Takes an optional `order` query value to report a problem with it.
+  static const help = AppRoute('help', '/account/help', RouteAccess.signedIn);
+  static const inbox = AppRoute(
+    'inbox',
+    '/account/inbox',
+    RouteAccess.signedIn,
+  );
+  static const deleteAccount = AppRoute(
+    'deleteAccount',
+    '/account/delete',
+    RouteAccess.signedIn,
+  );
+
   static const staffQueue = AppRoute(
     'staffQueue',
     '/staff/queue',
+    RouteAccess.staff,
+  );
+
+  static const staffPos = AppRoute('staffPos', '/staff/pos', RouteAccess.staff);
+
+  static const staffDayClose = AppRoute(
+    'staffDayClose',
+    '/staff/day-close',
     RouteAccess.staff,
   );
 
@@ -59,7 +108,18 @@ abstract final class AppRoutes {
     onboarding,
     signIn,
     ...customerTabs,
+    menuItem,
+    cart,
+    orderReceipt,
+    orderStatus,
+    rewards,
+    editProfile,
+    help,
+    inbox,
+    deleteAccount,
     staffQueue,
+    staffPos,
+    staffDayClose,
     designGallery,
   ];
 

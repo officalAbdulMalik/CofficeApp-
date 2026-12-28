@@ -52,20 +52,25 @@ class BrewCard extends StatelessWidget {
     };
     final inset = tone == BrewCardTone.surface ? AppSpacing.md : AppSpacing.mdl;
 
-    return Material(
-      color: bg,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        side: side,
-        borderRadius: BorderRadius.circular(radius.r),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding:
-              padding ??
-              EdgeInsets.symmetric(horizontal: inset.w, vertical: inset.h),
-          child: tone == BrewCardTone.inverse ? OnInverse(child: child) : child,
+    return Semantics(
+      button: onTap != null,
+      child: Material(
+        color: bg,
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          side: side,
+          borderRadius: BorderRadius.circular(radius.r),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding:
+                padding ??
+                EdgeInsets.symmetric(horizontal: inset.w, vertical: inset.h),
+            child: tone == BrewCardTone.inverse
+                ? OnInverse(child: child)
+                : child,
+          ),
         ),
       ),
     );

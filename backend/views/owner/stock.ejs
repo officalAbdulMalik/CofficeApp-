@@ -1,0 +1,85 @@
+<%- include('../partials/owner-head') %>
+<%
+  const labels = { out: ['Out', 'pill-bad'], low: ['Runs out today', 'pill-bad'], reorder: ['Below par', 'pill-warn'], ok: ['OK', 'pill-ok'], untracked: ['Not counted yet', 'pill-plain'] };
+  const reasons = { delivery: 'Delivery', waste: 'Waste', count: 'Count' };
+%>
+<div class="page-head">
+  <div>
+    <h1>Stock</h1>
+    <p><%= branch.name %> <%= branch.area %> · run-out times use this week’s sales</p>
+  </div>
+  <a class="btn btn-secondary" href="<%= withBranch('/owner/stock/supplies') %>">Ingredients &amp; suppliers</a>
+</div>
+
+<section class="card panel" style="margin-bottom: var(--s-md)">
+  <h2>Record stock</h2>
+  <form class="inline-form" method="post" action="<%= withBranch('/owner/stock/record') %>">
+    <div class="field"><label for="type">What happened</label><select id="type" name="type"><option value="delivery">Delivery arrived</option><option value="count">Stock count</option><option value="waste">Waste</option></select></div>
+    <div class="field"><label for="ingredient">Ingredient</label><select id="ingredient" name="ingredient_id"><% [...rows].sort((a, b) => a.ingredient.name.localeCompare(b.ingredient.name)).forEach((r) => { %><option value="<%= r.ingredient.id %>"><%= r.ingredient.name %> (<%= r.ingredient.unit %>)</option><% }) %></select></div>
+    <div class="field narrow"><label for="qty">Amount</label><input id="qty" name="qty" type="number" min="0" step="1" required></div>
+    <div class="field"><label for="note">Note (optional)</label><input id="note" name="note" maxlength="100"></div>
+    <button class="btn btn-primary btn-sm" type="submit">Save</button>
+  </form>
+</section>
+
+<div class="grid grid-2">
+  <section class="card panel">
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Ingredient</th><th class="r">On hand</th><th class="r">Uses / day</th><th class="r">Runs out</th><th>Status</th></tr></thead>
+        <tbody>
+          <% rows.forEach((r) => { %>
+            <tr>
+              <td><strong><%= r.ingredient.name %></strong></td>
+              <td class="r num"><%= r.status === 'untracked' ? '—' : `${r.onHand.toLocaleString('en')} ${r.ingredient.unit}` %></td>
+              <td class="r num"><%= r.usesPerDay.toLocaleString('en') %></td>
+              <td class="r num"><%= r.runsOut %></td>
+              <td><span class="pill <%= labels[r.status][1] %>"><%= labels[r.status][0] %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="stack">
+    <% if (pending.length > 0) { %>
+    <section class="card panel">
+      <h2>On the way</h2>
+      <% pending.forEach((p) => { %>
+        <div class="supplier-order">
+          <strong><%= p.supplier_name %></strong> <span class="muted small">ordered <%= localTime(p.created_at) %> · <%= money(p.total) %></span>
+          <p class="small"><%= p.lines.map((l) => `${l.name} ${l.qty.toLocaleString('en')} ${l.unit}`).join(', ') %></p>
+          <div class="chips">
+            <form method="post" action="<%= withBranch('/owner/stock/purchase/' + p.id + '/receive') %>"><button class="btn btn-secondary btn-sm" type="submit">Received</button></form>
+            <form method="post" action="<%= withBranch('/owner/stock/purchase/' + p.id + '/cancel') %>"><button class="btn btn-secondary btn-sm" type="submit" data-confirm="Cancel this supplier order?">Cancel</button></form>
+          </div>
+        </div>
+      <% }) %>
+    </section>
+    <% } %>
+    <section class="card panel">
+      <h2>Suggested reorder</h2>
+      <% if (reorder.length === 0) { %><p class="callout good">Nothing to reorder now.</p><% } %>
+      <% reorder.forEach((g) => { %>
+        <div class="supplier-order">
+          <strong><%= g.supplier.name %></strong>
+          <% g.lines.forEach((l) => { %>
+            <div class="kv"><span><%= l.ingredient.name %></span><span class="num"><%= l.qty.toLocaleString('en') %> <%= l.ingredient.unit %></span></div>
+          <% }) %>
+          <% if (g.supplier.whatsapp) { %>
+            <form method="post" action="<%= withBranch('/owner/stock/order/' + g.supplier.id) %>" target="_blank" data-refresh><button class="btn btn-secondary btn-sm" type="submit" style="width: 100%">Send order on WhatsApp</button></form>
+          <% } else { %><p class="small"><a href="<%= withBranch('/owner/stock/supplies#suppliers') %>">Add a WhatsApp number</a> to order from here.</p><% } %>
+        </div>
+      <% }) %>
+    </section>
+    <section class="card panel">
+      <h2>Recent changes</h2>
+      <% if (movements.length === 0) { %><p class="muted">No deliveries, counts or waste recorded yet.</p><% } %>
+      <% movements.forEach((m) => { %>
+        <div class="check-row"><span><%= reasons[m.reason] %> · <%= m.name %><br><span class="muted small"><%= localTime(m.created_at) %><%= m.user_name ? ' · ' + m.user_name : '' %><%= m.ref ? ' · ' + m.ref : '' %></span></span><strong class="num"><%= m.delta > 0 ? '+' : m.delta < 0 ? '−' : '' %><%= Math.abs(m.delta).toLocaleString('en') %> <%= m.unit %></strong></div>
+      <% }) %>
+    </section>
+  </div>
+</div>
+<%- include('../partials/owner-foot') %>

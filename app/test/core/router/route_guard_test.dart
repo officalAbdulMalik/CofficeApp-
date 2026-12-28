@@ -4,7 +4,11 @@ import 'package:brewline_app/core/router/route_guard.dart';
 import 'package:brewline_app/core/router/routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const customer = Session(userId: 1, displayName: 'Sara', role: AppRole.customer);
+const customer = Session(
+  userId: 1,
+  displayName: 'Sara',
+  role: AppRole.customer,
+);
 const barista = Session(userId: 2, displayName: 'Ali', role: AppRole.staff);
 const owner = Session(userId: 3, displayName: 'Hina', role: AppRole.owner);
 
@@ -75,6 +79,32 @@ void main() {
 
     test('cannot open staff screens', () {
       expect(redirect(queue, session: customer), home);
+    });
+
+    test('return to the screen that sent them to sign in', () {
+      final cart = AppRoutes.cart.path;
+      expect(redirect('$signIn?from=$cart', session: customer), cart);
+      expect(redirect('$signIn?from=$cart'), isNull);
+    });
+
+    test('ignore return paths outside the customer app', () {
+      for (final from in ['https://evil.test', '//evil.test', queue, '/x']) {
+        final location = Uri(
+          path: signIn,
+          queryParameters: {'from': from},
+        ).toString();
+        expect(redirect(location, session: customer), home, reason: from);
+      }
+    });
+
+    test('staff are never sent to a customer return path', () {
+      final cart = AppRoutes.cart.path;
+      expect(redirect('$signIn?from=$cart', session: barista), queue);
+    });
+
+    test('guests must sign in for rewards and delete account', () {
+      expect(redirect(AppRoutes.rewards.path), signIn);
+      expect(redirect(AppRoutes.deleteAccount.path), signIn);
     });
   });
 

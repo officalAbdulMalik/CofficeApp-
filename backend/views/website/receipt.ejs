@@ -1,0 +1,27 @@
+<%- include('../partials/site-head') %>
+<main class="wrap page">
+  <section class="card">
+    <div>
+      <h1><%= brand.name %></h1>
+      <p class="muted"><%= branch.area %><%= branch.address ? ' · ' + branch.address : '' %></p>
+    </div>
+    <div class="line-row"><span>Order</span><strong><%= order.code %></strong></div>
+    <div class="line-row"><span>Date</span><span class="num"><%= placedAt.date %> <%= placedAt.time %></span></div>
+    <div class="line-row"><span>Payment</span><span><%= { paid: { cash: 'Paid in cash', card: 'Paid by card', qr: 'Paid by QR', reward: 'Free drink reward' }[order.payment.method], pending: 'Not paid yet, pay at pickup', refunded: 'Refunded', void: 'Cancelled, not charged' }[order.payment.status] %></span></div>
+    <hr>
+    <% order.lines.forEach((l) => { %>
+      <div class="line-row"><span><%= l.qty %> × <%= l.name %><% if (l.choices.length) { %><br><span class="muted"><%= l.choices.map((c) => c.name).join(', ') %></span><% } %></span><span class="num"><%= money(l.unit_price * l.qty) %></span></div>
+    <% }) %>
+    <hr>
+    <div class="line-row"><span>Subtotal</span><span class="num"><%= money(order.subtotal) %></span></div>
+    <% if (order.discount) { %><div class="line-row"><span>Free drink</span><span class="num">−<%= money(order.discount) %></span></div><% } %>
+    <% if (order.tax) { %><div class="line-row"><span>Tax</span><span class="num"><%= money(order.tax) %></span></div><% } %>
+    <% if (order.tip) { %><div class="line-row"><span>Tip</span><span class="num"><%= money(order.tip) %></span></div><% } %>
+    <div class="line-row total"><span>Total</span><span class="num"><%= money(order.total) %></span></div>
+  </section>
+  <div class="actions no-print">
+    <button class="btn btn-primary" type="button" data-print>Print or save as PDF</button>
+    <a class="btn btn-secondary" href="/track/<%= token %>">Order status</a>
+  </div>
+</main>
+<%- include('../partials/site-foot') %>

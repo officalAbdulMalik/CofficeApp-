@@ -1,0 +1,48 @@
+<%- include('../partials/owner-head') %>
+<%
+  const status = { new: ['New', 'pill-warn'], making: ['Making', 'pill-warn'], ready: ['Ready', 'pill-ok'], picked_up: ['Picked up', 'pill-plain'], cancelled: ['Cancelled', 'pill-bad'] };
+  const channel = { app: 'App', web: 'Website', counter: 'Counter', table: 'Table' };
+  const pay = { cash: 'Cash', card: 'Card', qr: 'QR', reward: 'Free drink' };
+%>
+<div class="page-head">
+  <div>
+    <h1>Orders</h1>
+    <p><%= date === today ? 'Today' : date %> · <%= orders.length %> order<%= orders.length === 1 ? '' : 's' %></p>
+  </div>
+  <div class="chips">
+    <a class="btn btn-secondary btn-sm" href="<%= withBranch('/owner/orders?date=' + prev) %>">Day before</a>
+    <% if (date < today) { %><a class="btn btn-secondary btn-sm" href="<%= withBranch('/owner/orders?date=' + next) %>">Day after</a><% } %>
+    <a class="btn btn-secondary btn-sm" href="<%= withBranch('/owner') %>">Back to Today</a>
+  </div>
+</div>
+<section class="card panel">
+  <% if (orders.length === 0) { %><p class="muted">No orders on this day.</p><% } else { %>
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Order</th><th>Items</th><th>Status</th><th class="r">Total</th><th></th></tr></thead>
+      <tbody>
+        <% orders.forEach((o) => { %>
+          <tr>
+            <td><strong><%= o.code %></strong> <%= o.customer_name %><br><span class="muted small"><%= localTime(o.created_at).slice(11) %> · <%= channel[o.channel] %></span></td>
+            <td><%= o.items %><% if (o.cancel_reason) { %><br><span class="muted small">Cancelled: <%= o.cancel_reason %></span><% } %></td>
+            <td><span class="pill <%= status[o.status][1] %>"><%= status[o.status][0] %></span></td>
+            <td class="r num"><%= money(o.total) %><br><span class="muted small"><%= { paid: pay[o.method], pending: 'Not paid yet', refunded: 'Refunded', void: 'Not charged' }[o.payment_status] %></span></td>
+            <td class="r">
+              <% if (o.status !== 'cancelled') { %>
+                <details class="row-action"><summary class="btn btn-secondary btn-sm"><%= o.payment_status === 'paid' ? 'Refund' : 'Cancel' %></summary>
+                  <form method="post" action="<%= withBranch('/owner/orders/' + o.id + '/cancel') %>">
+                    <input type="hidden" name="date" value="<%= date %>">
+                    <label class="field"><span class="visually-hidden">Reason</span><input name="reason" required maxlength="160" placeholder="Reason"></label>
+                    <button class="btn btn-danger btn-sm" type="submit"><%= o.payment_status === 'paid' ? 'Refund order' : 'Cancel order' %></button>
+                  </form>
+                </details>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</section>
+<%- include('../partials/owner-foot') %>

@@ -17,9 +17,6 @@ brand.json
 .DS_Store
 *.iml
 
-# Laravel
-backend/vendor/
+# Node.js backend
 backend/node_modules/
-backend/storage/*.key
-backend/bootstrap/cache/*.php
 

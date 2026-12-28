@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · <%= brand.name %> owner</title>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/owner.css">
+  <script src="/js/panel.js" defer></script>
+</head>
+<body class="owner">
+<div class="shell">
+  <aside class="sidebar">
+    <a class="logo" href="<%= withBranch('/owner') %>"><span class="logo-mark" aria-hidden="true">✦</span><%= brand.name %></a>
+    <form class="branch-picker" method="get">
+      <label for="branch">Branch</label>
+      <select id="branch" name="branch" data-autosubmit>
+        <% branches.forEach((b) => { %>
+          <option value="<%= b.id %>"<%= b.id === branch.id ? ' selected' : '' %>><%= b.name %> <%= b.area %></option>
+        <% }) %>
+      </select>
+      <noscript><button class="btn btn-secondary btn-sm" type="submit">Switch</button></noscript>
+    </form>
+    <nav class="side-nav" aria-label="Owner panel">
+      <% nav.forEach((n) => { %>
+        <a href="<%= withBranch(n.href) %>"<%- n.id === page ? ' aria-current="page"' : '' %>><%= n.label %></a>
+      <% }) %>
+    </nav>
+    <form class="who" method="post" action="/owner/logout">
+      <span><%= user.name %> · <%= user.role === 'owner' ? 'Owner' : 'Manager' %></span>
+      <button class="link-button" type="submit">Sign out</button>
+    </form>
+  </aside>
+  <main class="main">
+    <% if (flash) { %><p class="callout <%= flash.kind === 'good' ? 'good' : 'bad' %> flash" role="<%= flash.kind === 'good' ? 'status' : 'alert' %>"><%= flash.text %></p><% } %>
